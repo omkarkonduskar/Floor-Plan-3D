@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Phase 1 staging candidate
+## 0.1.0 — Phase 1 core 2D editor, released 2026-12-16
 
 - Added a 2D wall canvas with grid, snapping, pointer panning and zoom, fit and reset.
 - Added connected wall drawing, numeric coordinates and dimensions, selecting, dragging, deletion and undo/redo.

@@ -10,7 +10,7 @@ pnpm check
 
 GitHub CI uses the official Playwright image pinned to the test package version. For Linux hosts outside that image, use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
 
-## Phase 1 results — v0.1.0 candidate
+## Phase 1 results — v0.1.0
 
 Run date 2026-12-16. Windows, Node 24.24.0, pnpm 11.25.0 and Playwright 1.66.0. All 35 Vitest cases passed (33 domain and editor logic cases, 2 shell component cases). All 40 browser cases passed (8 each on Playwright Chromium, Firefox and WebKit, and installed Chrome and Edge). The 40 include 10 shell regression cases. See the local `playwright-report/index.html` for individual browser runs.
 
@@ -25,11 +25,18 @@ Run date 2026-12-16. Windows, Node 24.24.0, pnpm 11.25.0 and Playwright 1.66.0. 
 | P1-07 | Saves persist and concurrent or shared-origin sessions are isolated | Reload restored the save, a stale tab got a conflict, and production and staging kept different plans on one origin                                                 | PASS       | High     |
 | P1-08 | Static builds and subpath hosting work                              | Both modes built and served. Staging loaded under /staging/ at 390 px without horizontal overflow or external requests                                              | PASS       | High     |
 | P1-09 | Accepted rollback artifact can be served locally                    | Downloaded the published v0.0.1 Pages archive and checked both environments, revision metadata and About in Chrome                                                  | PASS       | High     |
-| P1-10 | User hands-on candidate acceptance, Safari and assistive technology | Hands-on candidate sign-off, Safari and assistive technology checks remain pending. Playwright WebKit is included in the automated matrix                           | NOT TESTED | Medium   |
-| P1-11 | Phase 1 hosted Actions and public deployment                        | Local staging candidate prepared. Phase 1 was not pushed or deployed                                                                                                | NOT TESTED | Medium   |
+| P1-10 | Phase 1 hands-on candidate acceptance                               | The user manually verified and accepted v0.1.0 including metres and feet                                                                                            | PASS       | High     |
+| P1-13 | Safari and assistive technology                                     | Safari and assistive technology checks remain pending. Playwright WebKit is included in the automated matrix                                                        | NOT TESTED | Medium   |
+| P1-11 | Hosted CI, release and public deployment                            | Protected main CI passed 35 Vitest and 24 browser tests. The public staging and production smoke checks passed                                                      | PASS       | High     |
 | P1-12 | All four display units preserve geometry and round-trip             | Browser checks drew 3.048 m, displayed 10 ft, edited to 12.5 ft, verified 3810 mm and 150 in, and restored feet after reload. JSON round-trips all four preferences | PASS       | High     |
 
 An initial Phase 0 baseline browser run found an existing local preview using the default port. Browser tests now use dedicated preview ports. In the first Phase 1 browser run, one Units selector timed out on each of five targets. The final suite passed after selecting the combobox by accessible role and name.
+
+### Hosted release evidence
+
+[Main CI 49823537228](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823537228) passed for `eb6e45eab2b37d278831849916afa5b2334e78f9`, with 35 Vitest and 24 Playwright tests in the pinned Linux browser image. [Pages run 49823871233](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823871233) recorded owner approval, published the archive, deployed production and staging, and passed the separate HTTP checks.
+
+Chrome 159.0.8154.60 verified both live pages at 390 px, the About and Guide dialogs, drawing a 3.048 m wall and displaying it as 10 ft, reload recovery, and independent staging and production save slots on the same origin. Chrome emitted an unrelated HTTP 404 for the optional site-root favicon. The remaining application network and console checks passed. The two published archives matched their SHA-256 values and the extracted site passed a local Chrome restore rehearsal.
 
 ### Manual candidate acceptance
 

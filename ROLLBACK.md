@@ -29,6 +29,15 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone le
 
 Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
 
-## Current checkpoint
+## Current checkpoints
 
-The accepted predecessor is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). Its `floor-plan-3d-v0.0.1-pages.tar` archive includes the root and staging sites and passed the local restore smoke test. It predates the separate checksum-file requirement. The v0.0.1 shell has no project UI and leaves the v0.1.0 IndexedDB save slot intact. To recover Phase 1 projects, return to v0.1.0 or a compatible later release on the same origin and build mode, or import the JSON backup in a compatible editor.
+The current checkpoint is [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), source commit `eb6e45eab2b37d278831849916afa5b2334e78f9`. [CI 49823537228](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823537228) verified its source and pinned lockfile. [Pages run 49823871233](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823871233) published the same archived files to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/). User acceptance and production verification are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+| Release asset                         | SHA-256                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `floor-plan-3d-v0.1.0-pages.tar`      | `8e5939031afa5c30ca7edc1f0313727f88103df00c3ec0ed8dd99b7c5553bc94` |
+| `floor-plan-3d-v0.1.0-playwright.tar` | `b9add85ab3045a46d5d7758bef6591322f22c8601df7627fcf5739b3a4576e33` |
+
+The published checksum file covers both archives. Both downloads matched it. The extracted production and staging sites passed a local Chrome rehearsal on a separate origin. Schema version 1 and the independent build-mode namespaces remain in use. No service worker or database migration applies to this release.
+
+The previous verified release is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). Its `floor-plan-3d-v0.0.1-pages.tar` archive includes the root and staging sites and passed the local restore smoke test. Its GitHub asset SHA-256 is `cc8e73d1a378e471599711e3eab2f14da2815f76fe7e07f6a6a7a373a258e961`. This release predates the separate checksum-file requirement. The v0.0.1 shell has no project UI and leaves the v0.1.0 IndexedDB save slot intact. To recover Phase 1 projects, return to v0.1.0 or a compatible later release on the same origin and build mode, or import the JSON backup in a compatible editor.

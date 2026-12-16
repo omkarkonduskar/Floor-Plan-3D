@@ -49,4 +49,4 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE with evidence or a reason 
 
 ## Current public baseline
 
-The published v0.0.1 Pages sites share an origin. Phase 1 remains a local staging candidate. [Phase 0 archive](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1) · [Project status](PROJECT_STATUS.md)
+Phase 1 v0.1.0 is deployed at the [production root](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [/staging/](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/), with distinct database namespaces. [Approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823871233) · [Project status](PROJECT_STATUS.md)
