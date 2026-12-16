@@ -8,7 +8,7 @@ pnpm exec playwright install
 pnpm check
 ```
 
-On Linux CI use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
+GitHub CI uses the official Playwright image pinned to the test package version. For Linux hosts outside that image, use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
 
 ## Phase 1 results — v0.1.0 candidate
 

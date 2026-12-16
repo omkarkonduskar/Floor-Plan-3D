@@ -13,6 +13,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    container:
+      # Keep the image version aligned with the Playwright package in package.json.
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -21,7 +25,6 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps
       - run: pnpm check
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
