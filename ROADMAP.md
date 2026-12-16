@@ -13,4 +13,4 @@
 | 8     | 0.9.0   | Cross-browser, accessibility, security and release-candidate signoff                    |
 | 9     | 1.0.0   | Production release, archived artifacts and verified rollback                            |
 
-The specification defines mandatory acceptance criteria. Tailwind, specific third-party libraries, hosting provider, optional documentation site and later quality enhancements are implementation choices. Phase 1 awaits Phase 0 gate closure and approval. Its first design review should settle wall tolerance fixtures, the renderer adapter and persistence recovery cases.
+The specification defines mandatory acceptance criteria. Tailwind, specific third-party libraries, hosting provider, optional documentation site and later quality enhancements are implementation choices. Phase 0 is accepted. Phase 1 is prepared for staging acceptance. After acceptance, Phase 2 should verify advanced intersections, host-linked openings, room geometry, dimensions and reference image calibration against known fixtures.

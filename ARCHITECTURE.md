@@ -1,23 +1,27 @@
 # Architecture
 
-Floor Plan 3D is a static, local-first React application. TypeScript provides strict domain and UI types. Vite produces a portable static bundle. Native semantic controls and CSS keep the shell small and accessible. The development server is tooling only.
+Floor Plan 3D is a static, local-first React application. TypeScript provides strict domain and UI types. Vite produces a portable static bundle. The development server is tooling only.
 
 ```mermaid
 flowchart LR
-  UI[Tools and inspectors] --> Commands[Validated project transactions]
+  UI[2D controls and inspector] --> Commands[Validated project edits]
   Commands --> Project[Authoritative project document]
-  Project --> Geometry[Derived geometry]
-  Geometry --> Plan[2D adapter]
-  Geometry --> Scene[3D adapter]
-  Project --> Storage[Persistence and export adapters]
+  Project --> History[Undo and redo snapshots]
+  Project --> Geometry[Derived wall segments]
+  Geometry --> Plan[SVG plan viewport]
+  Project --> Storage[IndexedDB and JSON]
+  Geometry -.-> Scene[Future 3D adapter]
 ```
 
-Only the shell and project contract exist in Phase 0. `src/app` owns composition and UI state, `src/domain/project` owns renderer-neutral serialization, and `src/domain/geometry` owns coordinate math. Add feature modules when functionality arrives. Separate 2D and 3D adapters, tools, history, persistence, validation/migrations, import/export, furniture, materials and lighting at their first use. Unit tests sit beside source, browser tests live under `tests/e2e`, and automation lives under `.github/workflows`.
+- `src/app` owns shell composition, About, Guide and responsive styling.
+- `src/editor` owns tools, the SVG viewport and camera, numeric wall controls, the session and in-memory history.
+- `src/domain/project` owns schema validation, project creation, wall transactions and JSON exchange.
+- `src/domain/geometry` owns renderer-neutral coordinates, distances and snapping.
+- `src/data` owns the IndexedDB save slot. Read and compare in the same read-write transaction to prevent stale cross-tab overwrites.
+- Unit tests sit beside source, browser tests live under `tests/e2e`, and automation lives under `.github/workflows`.
 
-Both editors will dispatch transactions against a single document. Stable entity IDs and changed-entity sets will drive render invalidation. UI-only selection, active tool and camera state belong outside the project unless explicitly included as portable preferences. Drag previews remain transient and a completed drag commits once. Derived room boundaries, topology indexes and meshes are rebuildable.
+Both renderers will read the same project when 3D arrives. Camera, selection and transient drawing state stay in the UI. Committed geometry, settings and metadata stay in the document. History stores up to 60 immutable pre-edit snapshots for the current editing session. Open, import and New reset history. The current save slot persists the document and reloads it on startup. Mode-specific database names isolate builds on the same origin.
 
-IndexedDB will hold project records and Blob attachments keyed by stable IDs. A repository interface will isolate Dexie. Keep database versions independent of project schema versions. Validate and migrate copies before committing changes, retain pre-migration backups, and reject unsupported newer documents with a clear compatibility error. Autosave will serialize writes and track revisions to avoid acknowledging stale snapshots.
+Native SVG fits the wall-scale editor with geometric vector lines and hit targets. Native IndexedDB needs a single object store and avoids a dependency for this release. Later attachment, migration and higher-complexity rendering requirements may justify Dexie or a canvas adapter. Changes at those boundaries can preserve the project contract.
 
-Major risks include numerical degeneracy at wall junctions, stable room identity after topology changes, imported attachment resource limits, browser quota and service-worker update coordination. Address these with geometry fixtures, stable IDs, explicit input limits, recovery snapshots and versioned caches.
-
-See [technology decisions](TECHNOLOGY.md), [project schema](PROJECT_SCHEMA.md) and [roadmap](ROADMAP.md).
+Numerical degeneracy, complex intersections, storage quota and future service-worker coordination are tracked in the [geometry conventions](GEOMETRY_ENGINE.md), [project schema](PROJECT_SCHEMA.md) and [roadmap](ROADMAP.md). [IndexedDB transactions](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) · [Pointer capture](https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture)

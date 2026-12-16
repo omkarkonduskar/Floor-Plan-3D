@@ -31,8 +31,7 @@ body {
   gap: 0.75rem;
   font-weight: 650;
 }
-.brand-mark,
-.plan-mark {
+.brand-mark {
   display: block;
   border-style: solid;
 }
@@ -87,32 +86,6 @@ h1 {
   font-size: 1rem;
   font-weight: 650;
 }
-.workspace-body {
-  display: grid;
-  place-items: center;
-  min-height: 18rem;
-  padding: 2rem 1rem;
-}
-.empty-state {
-  max-width: 22rem;
-  text-align: center;
-}
-.empty-state h2 {
-  font-size: clamp(1.35rem, 4vw, 1.8rem);
-  margin: 1.15rem 0 0.45rem;
-}
-.empty-state p {
-  line-height: 1.55;
-  color: #445c5e;
-  margin: 0;
-}
-.plan-mark {
-  width: 3.25rem;
-  height: 3.25rem;
-  margin-inline: auto;
-  border-width: 2px 2px 12px 12px;
-  border-color: #2d6b65;
-}
 .statusbar {
   font-size: 0.82rem;
 }
@@ -137,5 +110,322 @@ dialog::backdrop {
   .brand-mark,
   .plan-mark {
     border-color: currentColor;
+  }
+}
+
+.topbar-actions,
+.project-actions,
+.tool-strip,
+.tool-strip > div,
+.view-strip,
+.view-strip > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.topbar-actions {
+  flex-wrap: nowrap;
+}
+.brand span:last-child {
+  white-space: nowrap;
+}
+.guide {
+  width: min(38rem, calc(100% - 2rem));
+}
+.editor {
+  min-width: 0;
+}
+.project-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid #cbd7d3;
+}
+.project-identity {
+  min-width: 0;
+}
+.project-identity h2 {
+  margin: 0 0 0.15rem;
+  font-size: 1.38rem;
+  overflow-wrap: anywhere;
+}
+.save-state {
+  color: #455e5d;
+  font-size: 0.8rem;
+}
+.save-state.dirty {
+  color: #71441a;
+}
+.editor button,
+.editor select,
+.editor input:not([type="checkbox"]) {
+  min-height: 2.15rem;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.editor button {
+  background: #fff;
+  border: 1px solid #a5b9b4;
+  padding: 0.35rem 0.63rem;
+}
+.editor button:hover:not(:disabled) {
+  background: #e4f0ec;
+}
+.editor button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.editor button[aria-pressed="true"] {
+  background: #d8ede6;
+  color: #153d37;
+  border-color: #4d8478;
+  font-weight: 650;
+}
+.editor button.primary-control {
+  background: #205a50;
+  color: #fff;
+  border-color: #205a50;
+}
+.editor button.primary-control:hover:not(:disabled) {
+  background: #17453d;
+}
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+}
+.drawing-panel {
+  min-width: 0;
+}
+.tool-strip,
+.view-strip {
+  padding: 0.65rem;
+  justify-content: space-between;
+}
+.tool-strip {
+  border-bottom: 1px solid #ccd7d3;
+}
+.view-strip {
+  border-top: 1px solid #ccd7d3;
+}
+.view-strip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.view-strip span,
+.view-strip label {
+  font-size: 0.82rem;
+}
+.canvas-frame {
+  position: relative;
+  min-width: 0;
+  height: clamp(25rem, 61vh, 55rem);
+  background: #f4f7f0;
+}
+.plan-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.plan-canvas:focus-visible {
+  outline-offset: -4px;
+}
+.canvas-frame[data-tool="wall"] {
+  cursor: crosshair;
+}
+.canvas-frame[data-tool="pan"] {
+  cursor: grab;
+}
+.canvas-frame[data-tool="pan"]:active {
+  cursor: grabbing;
+}
+.grid-line {
+  stroke: #bdcdc5;
+  stroke-width: 1;
+  fill: none;
+}
+.wall-stroke {
+  stroke: #294442;
+  pointer-events: none;
+}
+.wall-stroke.selected {
+  stroke: #157c68;
+}
+.wall-hit {
+  stroke: transparent;
+  pointer-events: stroke;
+}
+.canvas-frame[data-tool="select"] .wall-hit {
+  cursor: move;
+}
+.wall-handle {
+  fill: white;
+  stroke: #126a59;
+}
+.canvas-frame[data-tool="select"] .wall-handle {
+  cursor: move;
+}
+.wall-label {
+  fill: #17463c;
+  text-anchor: middle;
+  font-weight: 650;
+  pointer-events: none;
+}
+.draft-wall,
+.snap-marker {
+  stroke: #16715f;
+  fill: none;
+  pointer-events: none;
+}
+.draft-anchor {
+  fill: #16715f;
+  pointer-events: none;
+}
+.canvas-readout {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 0.65rem;
+  border: 1px solid #a5b9b4;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  background: #fff;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.inspector {
+  background: #eef3ef;
+  border-left: 1px solid #cbd7d3;
+  min-width: 0;
+}
+.inspector section {
+  padding: 0.9rem;
+  border-bottom: 1px solid #cbd7d3;
+}
+.inspector h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.inspector p {
+  color: #425b58;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+.inspector section > button {
+  margin-top: 0.5rem;
+}
+.editor fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.inspector label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  min-width: 0;
+}
+.editor input:not([type="checkbox"]),
+.editor select {
+  color: inherit;
+  background: #fff;
+  border: 1px solid #a5b9b4;
+  border-radius: 0.3rem;
+  padding: 0.35rem;
+  min-width: 0;
+}
+.inspector input,
+.inspector select {
+  width: 100%;
+}
+.inspector input[readonly] {
+  background: #e5eee8;
+}
+.dimension-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.wall-form > button {
+  margin-top: 0.7rem;
+}
+.delete-control {
+  color: #8b3126;
+}
+.wall-count {
+  margin-left: 0.3rem;
+  font-weight: 500;
+  color: #425b58;
+}
+.wall-list {
+  list-style: none;
+  padding: 0.2rem;
+  margin: 0;
+  max-height: 14rem;
+  overflow: auto;
+  display: grid;
+  gap: 0.25rem;
+}
+.wall-list button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  text-align: left;
+}
+.rename-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: end;
+  margin-bottom: 0.65rem;
+}
+.editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid #cbd7d3;
+  min-height: 2.65rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.editor-status [role="alert"] {
+  color: #8b3126;
+}
+@media (max-width: 740px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid #cbd7d3;
+  }
+  .canvas-frame {
+    height: clamp(21rem, 52vh, 33rem);
+  }
+}
+@media (forced-colors: active) {
+  .grid-line,
+  .wall-stroke,
+  .draft-wall,
+  .snap-marker {
+    stroke: CanvasText;
+  }
+  .wall-stroke.selected,
+  .wall-handle {
+    stroke: Highlight;
+  }
+  .wall-label {
+    fill: CanvasText;
   }
 }

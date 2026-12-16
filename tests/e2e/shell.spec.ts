@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { productionUrl, stagingUrl } from "./urls";
 
 test("production shell supports keyboard navigation and About", async ({
   page,
   browserName,
 }) => {
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto(productionUrl);
   await expect(page).toHaveTitle("Floor Plan 3D");
-  await expect(page.getByText("v0.0.1")).toBeVisible();
+  await expect(page.getByText("v0.1.0")).toBeVisible();
   const skipLink = page.getByRole("link", { name: "Skip to workspace" });
   const workspace = page.getByRole("main", { name: "Workspace" });
   const about = page.getByRole("button", { name: "About", exact: true });
@@ -37,7 +38,7 @@ test("production shell supports keyboard navigation and About", async ({
 test("staging build loads from a subpath without external requests or horizontal overflow", async ({
   page,
 }) => {
-  const url = new URL("http://127.0.0.1:4174/staging/");
+  const url = new URL(stagingUrl);
   const errors: string[] = [];
   const external: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -1,5 +1,34 @@
 # Rollback
 
-Redeploy a retained, previously verified production artifact through the configured static host. Verify the workspace, assets and reported version on the public origin. Keep the release tag and preserve its lockfile. If the artifact is unavailable, rebuild the tagged source under its pinned toolchain and verify before deployment. Phase 0 has no previous stable artifact.
+Application rollback and project-data recovery are separate operations. Retain the exact deployed artifact, its checksum and a verified source/lockfile reference for every release. Establish and record the checkpoint before closing a phase.
 
-Project rollback is independent of application rollback. Once persistence exists, retain pre-migration backups, reject unsupported newer schemas and preserve the source data. Document each release's database and service-worker compatibility before promoting it.
+## Per-release checkpoint template
+
+| Milestone                         | Evidence to carry into the checkpoint                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | Application version, development phase and changelog                                                                                                       |
+| Automated testing completed       | Verified source CI run and build report                                                                                                                    |
+| Manual acceptance completed       | Sign-off evidence and accepted candidate identity                                                                                                          |
+| Source code committed and pushed  | Protected branch, release SHA, annotated tag and lockfile                                                                                                  |
+| GitHub Release published          | Published release URL, artifact and SHA-256                                                                                                                |
+| Production deployment completed   | Workflow run, deployment ID, URL and artifact revision                                                                                                     |
+| Production verification completed | Live smoke record for this revision                                                                                                                        |
+| Rollback checkpoint established   | Archive retrieval and verification, previous version and checkpoint, schema and storage/cache compatibility, rehearsal result or reason it was impractical |
+
+Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone ledger. Checkpoints should retain the tag, artifact, checksum and tested rollback or recovery procedure independently of CI artifact retention.
+
+## Restore an application version
+
+1. Identify the desired published release and compare its project schema, storage and cache compatibility with the live version. Export project backups through a compatible app before taking any storage or migration action.
+2. Download the exact archive to an empty directory. For a checksummed release, download both `floor-plan-3d-<tag>-pages.tar` and its `.sha256` file, then compare the SHA-256 of the archive with the published checksum. For the legacy v0.0.1 archive, retrieve the asset from its original GitHub Release and record verification against the GitHub asset digest if available. Preserve the archived root and `staging/` folder together.
+3. Extract the archive into a fresh `site/` directory. Rehearse locally on an isolated origin with `pnpm exec vite preview --outDir rollback/site --host 127.0.0.1 --port 4180 --strictPort --bypass-lock` when the archive was extracted to `rollback/site`. Open the root and `/staging/` and check the version, assets and basic functionality.
+4. For hosted Pages restoration, use a new approved deployment commit on protected `main`. Use the existing Pages publishing workflow and its concurrency group to carry the archive through the `github-pages` review gate. The normal promotion job expects an exact current CI run, so restoring a historical archive requires a reviewed recovery change to that workflow. Have the recovery path download and verify the selected release asset, extract it to the Pages directory, then use `actions/upload-pages-artifact` and `actions/deploy-pages` with `pages: write` and `id-token: write`. Use a distinct dispatch SHA and preserve normal approval and branch protection. Keep the previous tag, source history and archive intact.
+5. Verify both hosted URLs and their release metadata, assets and browser behavior. Record the restore run and verification separately from the original deployment.
+
+## Data safety
+
+Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
+
+## Current checkpoint
+
+The accepted predecessor is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). Its `floor-plan-3d-v0.0.1-pages.tar` archive includes the root and staging sites and passed the local restore smoke test. It predates the separate checksum-file requirement. The v0.0.1 shell has no project UI and leaves the v0.1.0 IndexedDB save slot intact. To recover Phase 1 projects, return to v0.1.0 or a compatible later release on the same origin and build mode, or import the JSON backup in a compatible editor.
