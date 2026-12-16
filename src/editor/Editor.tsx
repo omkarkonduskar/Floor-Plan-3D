@@ -1,0 +1,552 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import type { PlanPoint } from "../domain/geometry/coordinates";
+import { distance, isPlanPoint } from "../domain/geometry/plan";
+import type { ProjectDocument } from "../domain/project/schema";
+import {
+  addWall,
+  deleteWall,
+  editWall,
+  wallSegments,
+} from "../domain/project/walls";
+import type { Floor, WallSegment } from "../domain/project/walls";
+import { fitCamera, initialCamera, zoomAt } from "./camera";
+import { PlanCanvas } from "./PlanCanvas";
+import type { Tool } from "./PlanCanvas";
+import { WallControls } from "./WallControls";
+import { useProject } from "./useProject";
+
+function firstFloor(project: ProjectDocument): Floor {
+  const floor = project.floors[0];
+  if (!floor) throw new Error("A plan needs a ground floor.");
+  return floor;
+}
+
+export function Editor({ version }: { version: string }) {
+  const [tool, setTool] = useState<Tool>("select");
+  const [draft, setDraft] = useState<PlanPoint | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [camera, setCamera] = useState(initialCamera);
+  const [grid, setGrid] = useState(true);
+  const [snap, setSnap] = useState(true);
+  const [gridMm, setGridMm] = useState(500);
+  const canvas = useRef<SVGSVGElement>(null);
+  const upload = useRef<HTMLInputElement>(null);
+
+  const resetView = useCallback(() => {
+    setTool("select");
+    setDraft(null);
+    setSelected(null);
+    setCamera(initialCamera);
+  }, []);
+
+  const model = useProject(version, resetView);
+  const { project, past, future } = model.history;
+  const floor = firstFloor(project);
+  const segments = useMemo(() => wallSegments(floor), [floor]);
+  const active = segments.find((segment) => segment.wall.id === selected);
+  const factor = project.displayUnits === "imperial" ? 25.4 : 1;
+  const unit = factor === 1 ? "mm" : "in";
+  const formatLength = (value: number) =>
+    `${Number((value / factor).toFixed(2))} ${unit}`;
+  const disabled = model.busy !== null;
+
+  function applyFloor(update: (floor: Floor) => Floor) {
+    return model.edit((current) => {
+      const [first, ...other] = current.floors;
+      if (!first) return current;
+      return { ...current, floors: [update(first), ...other] };
+    });
+  }
+
+  function chooseTool(next: Tool) {
+    setTool(next);
+    setDraft(null);
+    model.report("");
+  }
+
+  function draw(point: PlanPoint) {
+    if (disabled) return;
+    if (!isPlanPoint(point)) {
+      model.report("", "Wall coordinates must be within ±10,000,000 mm.");
+      return;
+    }
+    if (!draft) {
+      setDraft(point);
+      setSelected(null);
+      model.report("");
+      return;
+    }
+    addExact(draft, point);
+  }
+
+  function addExact(start: PlanPoint, end: PlanPoint) {
+    if (
+      !applyFloor((current) =>
+        addWall(
+          current,
+          start,
+          end,
+          project.buildingSettings.defaultWallThicknessMm,
+        ),
+      )
+    )
+      return;
+    setDraft(end);
+    setSelected(null);
+    model.report("Wall added. Continue from its endpoint or finish the chain.");
+  }
+
+  function move(segment: WallSegment, start: PlanPoint, end: PlanPoint) {
+    if (applyFloor((current) => editWall(current, segment, start, end)))
+      model.report("Wall moved.");
+  }
+
+  function remove() {
+    if (!active || !applyFloor((current) => deleteWall(current, active.wall)))
+      return;
+    setSelected(null);
+    model.report("Wall deleted.");
+  }
+
+  function step(type: "undo" | "redo") {
+    if (
+      (type === "undo" && !past.length) ||
+      (type === "redo" && !future.length)
+    )
+      return;
+    setDraft(null);
+    model.step(type);
+  }
+
+  function zoom(factor: number) {
+    const rect = canvas.current?.getBoundingClientRect();
+    if (rect)
+      setCamera((current) =>
+        zoomAt(current, { x: rect.width / 2, y: rect.height / 2 }, factor),
+      );
+  }
+
+  function fit() {
+    const rect = canvas.current?.getBoundingClientRect();
+    if (rect)
+      setCamera(
+        fitCamera(
+          segments.flatMap((segment) => [segment.start, segment.end]),
+          rect.width,
+          rect.height,
+        ),
+      );
+  }
+
+  useEffect(() => {
+    function shortcuts(event: KeyboardEvent) {
+      if (event.defaultPrevented || document.querySelector("dialog[open]"))
+        return;
+      const target = event.target;
+      const editing =
+        target instanceof HTMLElement &&
+        (target.matches("input, textarea, select") || target.isContentEditable);
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && key === "s") {
+        event.preventDefault();
+        void model.save();
+        return;
+      }
+      if (editing || disabled) return;
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        (key === "z" || key === "y")
+      ) {
+        event.preventDefault();
+        step(event.shiftKey || key === "y" ? "redo" : "undo");
+      } else if (key === "escape" && draft) {
+        setDraft(null);
+        model.report("Wall chain finished.");
+      } else if (key === "delete" && active) {
+        event.preventDefault();
+        remove();
+      }
+    }
+    window.addEventListener("keydown", shortcuts);
+    return () => window.removeEventListener("keydown", shortcuts);
+  });
+
+  function rename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = String(
+      new FormData(event.currentTarget).get("name") ?? "",
+    ).trim();
+    if (name.length === 0) {
+      model.report("", "Enter a project name.");
+      return;
+    }
+    if (
+      model.edit((current) =>
+        current.name === name ? current : { ...current, name },
+      )
+    )
+      model.report("Project name set.");
+  }
+
+  const saveState =
+    model.busy === "loading"
+      ? "Loading local project"
+      : model.busy === "saving"
+        ? "Saving locally"
+        : model.storageIssue
+          ? "Local save unavailable"
+          : model.dirty
+            ? "Unsaved changes"
+            : model.saved
+              ? "Saved locally"
+              : "Ready to edit";
+
+  return (
+    <div className="editor">
+      <div className="project-bar">
+        <div className="project-identity">
+          <h2>{project.name}</h2>
+          <span
+            role="status"
+            className={model.dirty ? "save-state dirty" : "save-state"}
+          >
+            {saveState}
+          </span>
+        </div>
+        <div
+          className="project-actions"
+          role="group"
+          aria-label="Project actions"
+        >
+          <button type="button" onClick={model.newProject} disabled={disabled}>
+            New
+          </button>
+          <button
+            type="button"
+            onClick={() => void model.openSaved()}
+            disabled={disabled || !model.stored || !!model.storageIssue}
+          >
+            Open saved
+          </button>
+          <button
+            type="button"
+            className="primary-control"
+            onClick={() => void model.save()}
+            disabled={disabled || !!model.storageIssue}
+          >
+            Save locally
+          </button>
+          <button
+            type="button"
+            onClick={() => upload.current?.click()}
+            disabled={disabled}
+          >
+            Import JSON
+          </button>
+          <button type="button" onClick={model.exportFile} disabled={disabled}>
+            Export JSON
+          </button>
+          <input
+            hidden
+            ref={upload}
+            type="file"
+            accept=".json,application/json"
+            aria-label="Project JSON file"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void model.importFile(file);
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="editor-layout">
+        <section
+          className="drawing-panel"
+          aria-label="Drawing tools and canvas"
+        >
+          <div className="tool-strip">
+            <div role="group" aria-label="Drawing tools">
+              <button
+                type="button"
+                aria-pressed={tool === "select"}
+                onClick={() => chooseTool("select")}
+              >
+                Select
+              </button>
+              <button
+                type="button"
+                aria-pressed={tool === "wall"}
+                onClick={() => chooseTool("wall")}
+              >
+                Draw wall
+              </button>
+              <button
+                type="button"
+                aria-pressed={tool === "pan"}
+                onClick={() => chooseTool("pan")}
+              >
+                Pan
+              </button>
+            </div>
+            <div role="group" aria-label="Edit history">
+              <button
+                type="button"
+                onClick={() => step("undo")}
+                disabled={disabled || !past.length}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={() => step("redo")}
+                disabled={disabled || !future.length}
+              >
+                Redo
+              </button>
+            </div>
+          </div>
+
+          <PlanCanvas
+            canvasRef={canvas}
+            camera={camera}
+            setCamera={setCamera}
+            segments={segments}
+            tool={tool}
+            grid={grid}
+            snap={snap}
+            gridMm={gridMm}
+            draft={draft}
+            selected={selected}
+            formatLength={formatLength}
+            pick={setSelected}
+            draw={draw}
+            move={move}
+          />
+
+          <div className="view-strip">
+            <div role="group" aria-label="View controls">
+              <button
+                type="button"
+                aria-label="Zoom out"
+                onClick={() => zoom(1 / 1.25)}
+              >
+                −
+              </button>
+              <span aria-label="Zoom level">
+                {Math.round((100 * camera.scale) / initialCamera.scale)}%
+              </span>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                onClick={() => zoom(1.25)}
+              >
+                +
+              </button>
+              <button type="button" onClick={fit}>
+                Fit plan
+              </button>
+              <button type="button" onClick={() => setCamera(initialCamera)}>
+                Reset view
+              </button>
+            </div>
+            <div role="group" aria-label="Grid and snapping">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={grid}
+                  onChange={(event) => setGrid(event.currentTarget.checked)}
+                />{" "}
+                Grid
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={snap}
+                  onChange={(event) => setSnap(event.currentTarget.checked)}
+                />{" "}
+                Snap
+              </label>
+              <select
+                aria-label="Grid spacing"
+                value={gridMm}
+                onChange={(event) =>
+                  setGridMm(Number(event.currentTarget.value))
+                }
+              >
+                {[250, 500, 1000].map((value) => (
+                  <option key={value} value={value}>
+                    {formatLength(value)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <aside className="inspector" aria-label="Editor panels">
+          <section aria-labelledby="wall-panel-title">
+            <h3 id="wall-panel-title">
+              {tool === "wall" ? "Draw wall" : "Wall properties"}
+            </h3>
+            {tool === "wall" ? (
+              <>
+                <p>
+                  {draft
+                    ? "Click the next point or enter a length and angle."
+                    : "Click the plan to start, or enter exact dimensions."}
+                </p>
+                <fieldset disabled={disabled}>
+                  <WallControls
+                    key={`draw-${draft?.x}-${draft?.y}-${unit}`}
+                    anchor={draft}
+                    unit={unit}
+                    factor={factor}
+                    defaultHeight={floor.defaultWallHeightMm}
+                    defaultThickness={
+                      project.buildingSettings.defaultWallThicknessMm
+                    }
+                    submit={({ start, end }) => addExact(start, end)}
+                  />
+                </fieldset>
+                {draft && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(null);
+                      model.report("Wall chain finished.");
+                    }}
+                  >
+                    Finish wall chain
+                  </button>
+                )}
+              </>
+            ) : active ? (
+              <>
+                <fieldset disabled={disabled}>
+                  <WallControls
+                    key={JSON.stringify([active, unit])}
+                    segment={active}
+                    anchor={null}
+                    unit={unit}
+                    factor={factor}
+                    defaultHeight={floor.defaultWallHeightMm}
+                    defaultThickness={
+                      project.buildingSettings.defaultWallThicknessMm
+                    }
+                    submit={({ start, end, thicknessMm, heightMm }) => {
+                      if (
+                        applyFloor((current) =>
+                          editWall(current, active, start, end, {
+                            thicknessMm,
+                            heightMm,
+                          }),
+                        )
+                      )
+                        model.report("Wall updated.");
+                    }}
+                  />
+                </fieldset>
+                <button
+                  type="button"
+                  className="delete-control"
+                  onClick={remove}
+                  disabled={disabled}
+                >
+                  Delete wall
+                </button>
+              </>
+            ) : (
+              <p>
+                Select a wall on the plan or in the list to edit its dimensions.
+              </p>
+            )}
+          </section>
+          <section aria-labelledby="walls-title">
+            <h3 id="walls-title">
+              Walls <span className="wall-count">{segments.length}</span>
+            </h3>
+            {segments.length === 0 ? (
+              <p>No walls drawn.</p>
+            ) : (
+              <ol className="wall-list">
+                {segments.map(({ wall, start, end }, index) => (
+                  <li key={wall.id}>
+                    <button
+                      type="button"
+                      aria-pressed={wall.id === selected}
+                      onClick={() => {
+                        chooseTool("select");
+                        setSelected(wall.id);
+                      }}
+                    >
+                      <span>Wall {index + 1}</span>
+                      <span>{formatLength(distance(start, end))}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          <section aria-labelledby="settings-title">
+            <h3 id="settings-title">Project settings</h3>
+            <p>{floor.name}</p>
+            <fieldset disabled={disabled}>
+              <form
+                className="rename-form"
+                key={project.name}
+                onSubmit={rename}
+              >
+                <label>
+                  Project name
+                  <input
+                    name="name"
+                    maxLength={100}
+                    required
+                    defaultValue={project.name}
+                  />
+                </label>
+                <button type="submit">Rename</button>
+              </form>
+              <label>
+                Units
+                <select
+                  value={project.displayUnits}
+                  onChange={(event) => {
+                    const value =
+                      event.currentTarget.value === "imperial"
+                        ? "imperial"
+                        : "metric";
+                    model.edit((current) => ({
+                      ...current,
+                      displayUnits: value,
+                    }));
+                  }}
+                >
+                  <option value="metric">Metric (mm)</option>
+                  <option value="imperial">Imperial (in)</option>
+                </select>
+              </label>
+            </fieldset>
+          </section>
+        </aside>
+      </div>
+      <div className="editor-status">
+        <span>
+          {floor.name} · {segments.length}{" "}
+          {segments.length === 1 ? "wall" : "walls"}
+        </span>
+        {model.message && <span role="status">{model.message}</span>}
+        {(model.error || model.storageIssue) && (
+          <span role="alert">
+            {model.error ||
+              `Local save unavailable. ${model.storageIssue} You can still export JSON.`}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

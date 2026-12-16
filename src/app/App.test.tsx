@@ -4,9 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 
+vi.mock("../data/projectStorage", () => ({
+  loadLocalProject: async () => null,
+}));
+
 afterEach(cleanup);
 
-it("exposes a workspace landmark, skip link and build version", () => {
+it("exposes a workspace landmark, skip link and build version", async () => {
   render(<App />);
   expect(screen.getByRole("main", { name: "Workspace" }).id).toBe("workspace");
   expect(
@@ -14,7 +18,8 @@ it("exposes a workspace landmark, skip link and build version", () => {
       .getByRole("link", { name: "Skip to workspace" })
       .getAttribute("href"),
   ).toBe("#workspace");
-  expect(screen.getByText("v0.0.1")).toBeTruthy();
+  expect(screen.getByText("v0.1.0")).toBeTruthy();
+  expect(await screen.findByText("Ready to edit")).toBeTruthy();
 });
 
 it("requests the native modal from the About control", async () => {

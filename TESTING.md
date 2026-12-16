@@ -1,4 +1,4 @@
-# Testing v0.0.1
+# Testing
 
 Install locked dependencies and Playwright browsers, then run the same checks used by CI.
 
@@ -8,7 +8,39 @@ pnpm exec playwright install
 pnpm check
 ```
 
-On Linux CI use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 4173 and 4174. Open `playwright-report/index.html` for the local report.
+On Linux CI use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
+
+## Phase 1 results — v0.1.0 candidate
+
+Run date 2026-12-16. Windows, Node 24.24.0, pnpm 11.25.0 and Playwright 1.66.0. All 31 Vitest cases passed (29 domain and editor logic cases, 2 shell component cases). All 35 browser cases passed (7 each on Playwright Chromium, Firefox and WebKit, and installed Chrome and Edge). The 35 include 10 shell regression cases. See the local `playwright-report/index.html` for individual browser runs.
+
+| ID    | Feature and expected result                                         | Actual result                                                                                                                                        | Status     | Severity |
+| ----- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| P1-01 | Frozen install and code quality gates succeed                       | Lockfile install, formatting, lint and strict type checks passed                                                                                     | PASS       | High     |
+| P1-02 | Coordinate, snap, wall and history invariants hold                  | Pure tests passed for screen transforms, snap ordering and tolerance, topology, geometry validation and snapshots                                    | PASS       | High     |
+| P1-03 | Existing skip link, About dialog and responsive loading work        | All 10 shell browser cases and both shell component cases passed. WebKit starts the keyboard case with direct skip-link focus                        | PASS       | High     |
+| P1-04 | Users can draw and edit a precise closed wall outline               | Four exact walls created, a shared endpoint updated a neighboring wall, undo and redo worked, and deletion and reload restored the expected wall set | PASS       | High     |
+| P1-05 | Pointer controls and display units work                             | Pointer snapped to grid, drag changed the selected endpoint, panning and zoom kept walls intact and the imperial length matched                      | PASS       | High     |
+| P1-06 | JSON exchanges a real project and rejects malformed files safely    | Downloaded JSON imported with the original wall, malformed JSON left the current plan intact, and cancelling replacement retained the saved plan     | PASS       | High     |
+| P1-07 | Saves persist and concurrent or shared-origin sessions are isolated | Reload restored the save, a stale tab got a conflict, and production and staging kept different plans on one origin                                  | PASS       | High     |
+| P1-08 | Static builds and subpath hosting work                              | Both modes built and served. Staging loaded under /staging/ at 390 px without horizontal overflow or external requests                               | PASS       | High     |
+| P1-09 | Accepted rollback artifact can be served locally                    | Downloaded the published v0.0.1 Pages archive and checked both environments, revision metadata and About in Chrome                                   | PASS       | High     |
+| P1-10 | User hands-on candidate acceptance, Safari and assistive technology | Hands-on candidate sign-off, Safari and assistive technology checks remain pending. Playwright WebKit is included in the automated matrix            | NOT TESTED | Medium   |
+| P1-11 | Phase 1 hosted Actions and public deployment                        | Local staging candidate prepared. Phase 1 was not pushed or deployed                                                                                 | NOT TESTED | Medium   |
+
+An initial Phase 0 baseline browser run found an existing local preview using the default port. Browser tests now use dedicated preview ports. In the first Phase 1 browser run, one Units selector timed out on each of five targets. The final suite passed after selecting the combobox by accessible role and name.
+
+### Manual candidate acceptance
+
+In the repository root, run `pnpm build:staging` and then `pnpm preview --mode staging --base /staging/ --host 127.0.0.1 --port 4174 --strictPort --bypass-lock`. Open http://127.0.0.1:4174/staging/. Use a separate browser profile or export any existing test plan before replacing the staging save slot.
+
+| ID  | Starting conditions and actions                                                                                                                                        | Expected result                                                                                                                            | Failure examples                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| M11 | Open the candidate from a fresh page. Verify v0.1.0, Tab to Skip to workspace, activate it, then open About and dismiss with Escape                                    | Workspace takes focus. About opens, shows the version, closes, and returns focus                                                           | Blank page, stale version, trapped or lost focus                        |
+| M12 | Choose New, then Draw wall. With start X and Y at 0, add exact walls with length/angle pairs 4000/0, 3000/90, 4000/180, 3000/−90. Finish the chain                     | Four walls form a rectangle. The list shows alternating 4000 and 3000 mm                                                                   | Missing walls, wrong angles, or a visibly open outline                  |
+| M13 | Select Wall 1, change Length to 4200 mm and Thickness to 180 mm, and apply. Undo and redo. Drag a selected endpoint. Pan, zoom, toggle Grid and Snap, and use Fit plan | Wall 2 follows the shared endpoint. Undo restores the previous dimensions and redo re-applies them. Camera operations leave geometry alone | Detached endpoint, ignored input, or a view action changes a wall       |
+| M14 | Save locally and reload. Export JSON, create a New plan and import the downloaded file. Then try importing a file containing only a left brace                         | The saved plan reopens. A valid import restores dimensions. Invalid JSON shows an error and leaves the current plan intact                 | Lost save, changed dimensions, or invalid import replaces the plan      |
+| M15 | In a fresh view use a 390 px responsive viewport and reload. Open Guide and select a wall using its list button                                                        | No horizontal page overflow, Guide opens, and the numeric wall controls remain reachable                                                   | Clipped project controls, styles missing or wall selection inaccessible |
 
 ## Phase 0 acceptance evidence
 
@@ -44,7 +76,7 @@ Run date 2026-12-16. Local environment Windows, Node 24.24.0, pnpm 11.25.0, Vite
 | Google Chrome 158.0.8127.108      | 2 passed        |
 | Microsoft Edge 159.0.4402.55      | 2 passed        |
 
-No hands-on manual tests or visual regression comparisons were executed. An initial jsdom run failed because jsdom lacks `showModal`, which the component test now substitutes. An initial restricted browser run could not launch four browser channels. An unrestricted run exposed WebKit's default Tab behavior. Both Tab and Alt+Tab skipped the link in the Windows WebKit runner. The final WebKit test focuses the skip link directly before testing Enter and modal keyboard behavior. Sequential tab order is covered by the other four targets. [Playwright WebKit keyboard navigation](https://github.com/microsoft/playwright/issues/5609)
+No hands-on manual tests were executed in that engineering run. The user later accepted v0.0.1 after manually verifying the two hosted sites in Firefox 162.0. No visual regression comparisons were executed. An initial jsdom run failed because jsdom lacks `showModal`, which the component test now substitutes. An initial restricted browser run could not launch four browser channels. An unrestricted run exposed WebKit's default Tab behavior. Both Tab and Alt+Tab skipped the link in the Windows WebKit runner. The final WebKit test focuses the skip link directly before testing Enter and modal keyboard behavior. Sequential tab order is covered by the other four targets. [Playwright WebKit keyboard navigation](https://github.com/microsoft/playwright/issues/5609)
 
 ## Manual verification
 
