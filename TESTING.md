@@ -14,21 +14,25 @@ On Linux CI use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BR
 
 Run date 2026-12-16. Local environment Windows, Node 24.24.0, pnpm 11.25.0, Vite 8.4.4, Vitest 5.1.2 and Playwright 1.66.0.
 
-| ID    | Feature and expected result                                                 | Actual result                                                                           | Status         | Severity |
-| ----- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------- | -------- |
-| P0-01 | Frozen installation resolves the locked graph                               | pnpm frozen installation and supply-chain checks succeeded                              | PASS           | High     |
-| P0-02 | Formatting, lint and strict type checks succeed                             | Prettier, ESLint and TypeScript exited successfully                                     | PASS           | Medium   |
-| P0-03 | Units and axes map correctly, and invalid project structures are rejected   | 11 domain tests passed                                                                  | PASS           | High     |
-| P0-04 | Shell exposes semantic controls and requests the modal                      | 2 component tests passed. The native dialog call is substituted in jsdom                | PASS           | Medium   |
-| P0-05 | Dev app responds and renders Workspace and About                            | Automated Chrome smoke reached all three checks                                         | PASS           | High     |
-| P0-06 | Both static outputs build and include local assets                          | Vite emitted `dist/` and `dist-staging/`                                                | PASS           | High     |
-| P0-07 | Production shell supports skip navigation, About dismissal and focus return | See browser matrix                                                                      | PASS           | High     |
-| P0-08 | Staging subpath loads CSS, fits 390 px and makes zero external requests     | See browser matrix                                                                      | PASS           | High     |
-| P0-09 | Dependency audit reports known advisories                                   | `pnpm audit` reported no known vulnerabilities                                          | PASS           | High     |
-| P0-10 | Hosted GitHub Actions and artifact upload run successfully                  | Workflow definitions exist. No Git remote or hosted run                                 | BLOCKED        | High     |
-| P0-11 | Hosted staging and production publish and serve the verified artifacts      | Both local previews verified. Hosted publication requires configured repositories/hosts | BLOCKED        | High     |
-| P0-12 | Verify real Safari and manual assistive technology use                      | No Safari environment or manual accessibility session                                   | NOT TESTED     | Medium   |
-| P0-13 | Verify persistence, imports and editing                                     | These capabilities begin in later phases                                                | NOT APPLICABLE | High     |
+| ID    | Feature and expected result                                                 | Actual result                                                                                       | Status         | Severity |
+| ----- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------- | -------- |
+| P0-01 | Frozen installation resolves the locked graph                               | pnpm frozen installation and supply-chain checks succeeded                                          | PASS           | High     |
+| P0-02 | Formatting, lint and strict type checks succeed                             | Prettier, ESLint and TypeScript exited successfully                                                 | PASS           | Medium   |
+| P0-03 | Units and axes map correctly, and invalid project structures are rejected   | 11 domain tests passed                                                                              | PASS           | High     |
+| P0-04 | Shell exposes semantic controls and requests the modal                      | 2 component tests passed. The native dialog call is substituted in jsdom                            | PASS           | Medium   |
+| P0-05 | Dev app responds and renders Workspace and About                            | Automated Chrome smoke reached all three checks                                                     | PASS           | High     |
+| P0-06 | Both static outputs build and include local assets                          | Vite emitted `dist/` and `dist-staging/`                                                            | PASS           | High     |
+| P0-07 | Production shell supports skip navigation, About dismissal and focus return | See browser matrix                                                                                  | PASS           | High     |
+| P0-08 | Staging subpath loads CSS, fits 390 px and makes zero external requests     | See browser matrix                                                                                  | PASS           | High     |
+| P0-09 | Dependency audit reports known advisories                                   | `pnpm audit` reported no known vulnerabilities                                                      | PASS           | High     |
+| P0-10 | Hosted GitHub Actions and artifact upload run successfully                  | Ubuntu passed 13 Vitest and 6 Playwright tests, built both targets and uploaded all three artifacts | PASS           | High     |
+| P0-11 | Hosted staging and production serve the verified artifacts                  | Chrome smoke checks passed on both public URLs with matching source revision                        | PASS           | High     |
+| P0-12 | Verify real Safari and manual assistive technology use                      | No Safari environment or manual accessibility session                                               | NOT TESTED     | Medium   |
+| P0-13 | Verify persistence, imports and editing                                     | These capabilities begin in later phases                                                            | NOT APPLICABLE | High     |
+
+## Hosted evidence
+
+[CI run 49796489128](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49796489128) passed on GitHub-hosted Ubuntu with Chromium, Firefox and WebKit. It archived both builds and the Playwright report. The initial [staging deployment](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49796888906) passed a live Chrome smoke test before promotion. The first production run reported success while the root still served the staging landing page. After using a distinct Pages dispatch commit, [production deployment 49798417830](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49798417830) passed live Chrome 159.0.8154.60 checks on both URLs. The checks covered revision metadata, styled rendering at 390 px, network and page errors, keyboard skip navigation and About dismissal with focus return.
 
 ## Browser results
 
