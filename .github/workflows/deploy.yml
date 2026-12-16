@@ -9,7 +9,7 @@ on:
         options: [initial-staging, production]
         required: true
       run_id:
-        description: Successful Verify static builds run for this commit
+        description: Successful Verify static builds run for the release source
         type: string
         required: true
 
@@ -34,15 +34,29 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - name: Verify source run
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
+          TARGET: ${{ inputs.target }}
         run: |
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
-            | jq -e --arg sha "$GITHUB_SHA" \
-              '.conclusion == "success" and .path == ".github/workflows/verify.yml" and .head_sha == $sha'
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+            | jq -er 'select(.conclusion == "success" and .path == ".github/workflows/verify.yml") | .head_sha')
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]]
+          if [[ "$TARGET" == "initial-staging" ]]; then
+            [[ "$source_sha" == "$GITHUB_SHA" ]]
+          else
+            git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA"
+            git diff --exit-code "$source_sha" "$GITHUB_SHA" -- . \
+              ':(exclude).github/workflows/deploy.yml' ':(exclude)DEPLOYMENT.md' \
+              ':(exclude)PROJECT_STATUS.md' ':(exclude)TESTING.md' ':(exclude)KNOWN_ISSUES.md'
+          fi
+          echo "revision=$source_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
         id: pages
       - name: Prevent initial staging from replacing production
@@ -71,14 +85,15 @@ jobs:
       - name: Assemble Pages site
         env:
           TARGET: ${{ inputs.target }}
+          SOURCE_REVISION: ${{ steps.source.outputs.revision }}
         run: |
           test -f site/staging/index.html
-          printf '{"revision":"%s","environment":"staging"}\n' "$GITHUB_SHA" > site/staging/release.json
+          printf '{"revision":"%s","environment":"staging"}\n' "$SOURCE_REVISION" > site/staging/release.json
           if [[ "$TARGET" == "initial-staging" ]]; then
             printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>Floor Plan 3D</title><p><a href="./staging/">Open staging</a></p></html>' > site/index.html
           else
             test -f site/index.html
-            printf '{"revision":"%s","environment":"production"}\n' "$GITHUB_SHA" > site/release.json
+            printf '{"revision":"%s","environment":"production"}\n' "$SOURCE_REVISION" > site/release.json
           fi
       - uses: actions/upload-pages-artifact@v3
         with:
