@@ -1,44 +1,36 @@
 # Project status
 
-| Item                               | State                                                                                                      |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Current version                    | 0.1.0 staging candidate                                                                                    |
-| Current phase                      | Phase 1 — Core 2D Editor                                                                                   |
-| Current branch                     | `feature/phase-1-core-2d`                                                                                  |
-| Latest verified candidate          | 2026-12-16, local Windows. 35 Vitest and 40 browser tests passed                                           |
-| Latest accepted and hosted release | [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1), artifact revision `98f56ad` |
-| Project schema                     | Version 1. Phase 1 is the first release to write project data                                              |
-| Phase gate                         | Candidate built, verified locally and manually accepted. Hosted promotion pending                          |
+| Item                               | State                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| Current version                    | v0.1.0                                                                        |
+| Current phase                      | Phase 1 — Core 2D Editor, released 2026-12-16                                 |
+| Current branch                     | `develop` for integration and protected `main` for production                 |
+| Release source                     | `eb6e45eab2b37d278831849916afa5b2334e78f9`                                    |
+| Latest accepted and hosted release | [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0) |
+| Project schema                     | Version 1. Phase 1 is the first release to write project data                 |
+| Phase gate                         | All eight Phase 1 release milestones passed                                   |
 
 ## Release milestone ledger — Phase 1, v0.1.0
 
-Keep the latest evidence for each milestone here. Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE. Record the version, candidate or release SHA, date and evidence for each verified milestone. A release is complete when every applicable row passes, including verification of the recoverable checkpoint.
-
-| Milestone                         | Status     | Evidence or blocker                                                                                                                             |
-| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Implementation completed          | PASS       | v0.1.0 candidate on `feature/phase-1-core-2d`. Initial implementation commit `5887447`, followed by local measurement-unit changes              |
-| Automated testing completed       | BLOCKED    | Local candidate passed 35 Vitest and 40 browser tests. A successful hosted CI run is pending for the exact Phase 1 release revision             |
-| Manual acceptance completed       | PASS       | The user manually verified and accepted v0.1.0, including metres and feet. See [acceptance record](#phase-1-manual-acceptance)                  |
-| Source code committed and pushed  | BLOCKED    | `5887447` is local. The final candidate and lifecycle edits have not been verified on the remote release branch                                 |
-| GitHub Release published          | BLOCKED    | Latest published release is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). The Phase 1 release awaits its gates |
-| Production deployment completed   | BLOCKED    | Latest deployment is v0.0.1. Phase 1 production publication is pending                                                                          |
-| Production verification completed | NOT TESTED | Latest production-verified version is v0.0.1. Phase 1 awaits live verification                                                                  |
-| Rollback checkpoint established   | BLOCKED    | The latest checkpoint is the retained and rehearsed [v0.0.1 archive](ROLLBACK.md). Phase 1 awaits a published, verified archive                 |
-
-Before running the new production workflow on GitHub, merge it through the repository's normal checks and configure the `github-pages` environment's required reviewers. Release only after protected-branch CI and the Pages approval pass.
-
-## Phase 0 acceptance
-
-The user accepted v0.0.1 after manually verifying both hosted staging and production in Mozilla Firefox 162.0. The accepted upstream baseline for this work was `336d0f2` on `develop` and `main`.
+| Milestone                         | Status | Evidence                                                                                                                                                                                                                                                                                             |
+| --------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | PASS   | 2D editor, wall geometry and history, isolated local saves, JSON exchange, and display in mm, m, in and ft. [Changelog](CHANGELOG.md)                                                                                                                                                                |
+| Automated testing completed       | PASS   | Exact release source passed [protected main CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823537228) with 35 Vitest tests and 24 browser tests. The local run passed 35 Vitest and 40 browser tests                                                                             |
+| Manual acceptance completed       | PASS   | [User acceptance at the release revision](https://github.com/omkarkonduskar/Floor-Plan-3D/blob/eb6e45eab2b37d278831849916afa5b2334e78f9/PROJECT_STATUS.md#phase-1-manual-acceptance) explicitly includes metres and feet                                                                             |
+| Source code committed and pushed  | PASS   | `eb6e45eab2b37d278831849916afa5b2334e78f9` merged through [integration PR #3](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/3) and [production PR #4](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/4)                                                                                 |
+| GitHub Release published          | PASS   | Annotated tag `v0.1.0` resolves to the release source. [Published prerelease and checksummed archives](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0)                                                                                                                          |
+| Production deployment completed   | PASS   | Pages deployment `8603199422` through [run 49823871233](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823871233) with recorded owner approval and administrator bypass disabled                                                                                                     |
+| Production verification completed | PASS   | Automated HTTP checks and live Chrome browser smoke tests on [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/). The optional host-root favicon returned 404. All app assets and functionality in the smoke passed |
+| Rollback checkpoint established   | PASS   | Both archive checksums verified independently. Production and staging served from the extracted archive in an isolated local Chrome rehearsal. [Checkpoint](ROLLBACK.md#current-checkpoints)                                                                                                         |
 
 ## Phase 1 manual acceptance
 
-On 2026-12-16, the user reported manually verifying and accepting the Phase 1 v0.1.0 candidate, including metres and feet, and authorized its release and production deployment. The accepted candidate is the Phase 1 feature branch with the measurement-unit follow-up. Its local automated run passed 35 Vitest and 40 browser tests. The user did not specify a browser or test URL for this sign-off.
+On 2026-12-16, the user reported manually verifying and accepting Phase 1 v0.1.0, including metres and feet, and authorized its release and production deployment. The accepted application changes are in `b946c3b`. The follow-up `72c146f` changed only the hosted test runner setup and its documentation. The user's acceptance did not specify a browser or URL.
 
-## Phase 1 implementation
+## Phase 0 acceptance
 
-The SVG editor supports grid and geometric snapping, pointer drawing, exact length and angle, wall selection, moves and endpoint edits, thickness and height, deletion, and undo/redo. Project settings cover naming and display units in millimetres, metres, inches and decimal feet. A transactional IndexedDB save slot restores on reload. JSON import and export use the same document validator. Staging, production and development have separate storage namespaces. The skip link and About dialog retain their verified behavior.
+The user accepted v0.0.1 after manually verifying both hosted sites in Mozilla Firefox 162.0. The [v0.0.1 release](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1) remains the previous rollback checkpoint.
 
-Both local builds passed. The final local suite had zero failures. A browser test initially timed out locating the Units control, then passed on all five targets after the selector was corrected. Archived v0.0.1 staging and production also passed a local Chrome rollback rehearsal. See the [test report](TESTING.md), [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md) and [rollback procedure](ROLLBACK.md).
+There were no failures in the final hosted or local release test suites. The initial hosted PR run passed after a slow browser dependency installation. Subsequent release checks used the pinned Playwright image. [Testing](TESTING.md) · [Known limitations](KNOWN_ISSUES.md) · [Deployment](DEPLOYMENT.md)
 
-The Phase 1 staging output is `dist-staging/` and the production-mode preview output is `dist/`. The hosted Phase 0 release remains the rollback target. Close the Phase 1 milestone ledger before starting Phase 2. [Deployment procedure](DEPLOYMENT.md)
+Phase 2 has not started.
