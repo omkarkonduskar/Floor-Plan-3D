@@ -4,6 +4,7 @@
 
 - Added a 2D wall canvas with grid, snapping, pointer panning and zoom, fit and reset.
 - Added connected wall drawing, numeric coordinates and dimensions, selecting, dragging, deletion and undo/redo.
+- Added metres and decimal feet alongside millimetres and inches for numeric input and display.
 - Added local IndexedDB save and restore, independent environment save slots, and validated JSON import/export with safe replacement prompts.
 - Added a user guide, browser coverage of the drawing and recovery flows, and geometry and history tests. Schema version 1 is retained.
 

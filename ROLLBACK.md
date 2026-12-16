@@ -1,22 +1,34 @@
 # Rollback
 
-## Revert the application
+Application rollback and project-data recovery are separate operations. Retain the exact deployed artifact, its checksum and a verified source/lockfile reference for every release. Establish and record the checkpoint before closing a phase.
 
-The accepted predecessor is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). Its archived Pages bundle contains both the root and the staging folder. Restore both together if rolling back the entire site.
+## Per-release checkpoint template
 
-1. Download and extract the prior archive into an empty folder. From PowerShell with GitHub CLI signed in, run:
+| Milestone                         | Evidence to carry into the checkpoint                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | Application version, development phase and changelog                                                                                                       |
+| Automated testing completed       | Verified source CI run and build report                                                                                                                    |
+| Manual acceptance completed       | Sign-off evidence and accepted candidate identity                                                                                                          |
+| Source code committed and pushed  | Protected branch, release SHA, annotated tag and lockfile                                                                                                  |
+| GitHub Release published          | Published release URL, artifact and SHA-256                                                                                                                |
+| Production deployment completed   | Workflow run, deployment ID, URL and artifact revision                                                                                                     |
+| Production verification completed | Live smoke record for this revision                                                                                                                        |
+| Rollback checkpoint established   | Archive retrieval and verification, previous version and checkpoint, schema and storage/cache compatibility, rehearsal result or reason it was impractical |
 
-   ```powershell
-   New-Item -ItemType Directory -Path .\rollback-v0.0.1
-   gh release download v0.0.1 --repo omkarkonduskar/Floor-Plan-3D --pattern floor-plan-3d-v0.0.1-pages.tar --dir .\rollback-v0.0.1
-   New-Item -ItemType Directory -Path .\rollback-v0.0.1\site
-   tar -xf .\rollback-v0.0.1\floor-plan-3d-v0.0.1-pages.tar -C .\rollback-v0.0.1\site
-   ```
+Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone ledger. Checkpoints should retain the tag, artifact, checksum and tested rollback or recovery procedure independently of CI artifact retention.
 
-2. For a local preview, run `pnpm exec vite preview --outDir rollback-v0.0.1/site --host 127.0.0.1 --port 4180 --strictPort --bypass-lock`. Open the root and `/staging/` to verify both show `v0.0.1` and that About works.
-3. For hosted GitHub Pages rollback, use a new approved deployment commit on protected `main` with a workflow that downloads the tagged release asset, extracts it to `site/` and runs `actions/upload-pages-artifact` and `actions/deploy-pages` for that folder. Give the job `pages: write` and `id-token: write`, then dispatch it through the `github-pages` environment. Use a new dispatch commit because Pages previously reused deployment IDs when staging and production shared a commit. The existing build promotion workflow expects a verification run ID and does not ingest release archives.
-4. Verify both hosted URLs and their `release.json` files after the deployment. Record the rollback run and original archive. Rolling back this way preserves Git history.
+## Restore an application version
 
-## Preserve project data
+1. Identify the desired published release and compare its project schema, storage and cache compatibility with the live version. Export project backups through a compatible app before taking any storage or migration action.
+2. Download the exact archive to an empty directory. For a checksummed release, download both `floor-plan-3d-<tag>-pages.tar` and its `.sha256` file, then compare the SHA-256 of the archive with the published checksum. For the legacy v0.0.1 archive, retrieve the asset from its original GitHub Release and record verification against the GitHub asset digest if available. Preserve the archived root and `staging/` folder together.
+3. Extract the archive into a fresh `site/` directory. Rehearse locally on an isolated origin with `pnpm exec vite preview --outDir rollback/site --host 127.0.0.1 --port 4180 --strictPort --bypass-lock` when the archive was extracted to `rollback/site`. Open the root and `/staging/` and check the version, assets and basic functionality.
+4. For hosted Pages restoration, use a new approved deployment commit on protected `main`. Use the existing Pages publishing workflow and its concurrency group to carry the archive through the `github-pages` review gate. The normal promotion job expects an exact current CI run, so restoring a historical archive requires a reviewed recovery change to that workflow. Have the recovery path download and verify the selected release asset, extract it to the Pages directory, then use `actions/upload-pages-artifact` and `actions/deploy-pages` with `pages: write` and `id-token: write`. Use a distinct dispatch SHA and preserve normal approval and branch protection. Keep the previous tag, source history and archive intact.
+5. Verify both hosted URLs and their release metadata, assets and browser behavior. Record the restore run and verification separately from the original deployment.
 
-Export JSON from v0.1.0 before rolling back. Keep browser site data intact. The v0.0.1 shell has no project UI and does not access the v0.1.0 IndexedDB save slot. Return to v0.1.0 or a compatible later release on the same origin and build mode to open the slot. JSON backups can also be imported on a different origin. Phase 1 has no database migration or service-worker cache to reverse.
+## Data safety
+
+Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
+
+## Current checkpoint
+
+The accepted predecessor is [v0.0.1](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.0.1). Its `floor-plan-3d-v0.0.1-pages.tar` archive includes the root and staging sites and passed the local restore smoke test. It predates the separate checksum-file requirement. The v0.0.1 shell has no project UI and leaves the v0.1.0 IndexedDB save slot intact. To recover Phase 1 projects, return to v0.1.0 or a compatible later release on the same origin and build mode, or import the JSON backup in a compatible editor.

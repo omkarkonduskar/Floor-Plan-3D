@@ -17,7 +17,7 @@ Choose **Select** and click a wall, or choose a wall in the **Walls** list. Drag
 
 **Delete wall** removes the selected wall. **Undo** and **Redo** step through committed edits, including whole drag operations. To select and edit without a mouse, tab to the wall list and use the numeric form.
 
-**Project settings** lets you rename the plan and switch between millimetres and decimal inches. The document keeps millimetres internally. The current editor works on the first floor in the file.
+**Project settings → Units** lets you choose millimetres (mm), metres (m), decimal inches (in), or decimal feet (ft). The choice applies to numeric fields, wall measurements and grid spacing labels. Use decimal notation for feet, such as `12.5` ft for 12 ft 6 in. Switching units leaves the geometry and grid spacing unchanged. The document keeps millimetres internally. The current editor works on the first floor in the file.
 
 ## Navigate and save
 

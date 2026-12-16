@@ -1494,14 +1494,37 @@ Follow this workflow:
 12. Resolve defects.
 13. Generate release candidate.
 14. Verify rollback compatibility.
-15. Approve release.
-16. Deploy to production.
+15. Approve the release, verify the remote source and publish the tagged GitHub Release with the exact production artifact and checksum.
+16. Deploy the verified release artifact to production.
 17. Verify production functionality.
-18. Archive release artifacts and test evidence.
+18. Verify the rollback checkpoint and record release artifacts and test evidence.
 
 Use automated deployment gates where practical.
 
 Do not bypass failed mandatory tests.
+
+## 17.5 Phase Acceptance, Release, Deployment and Development Continuation
+
+This release completion gate is mandatory for every phase. The phase acceptance criteria in Section 15 establish what must work. The milestones below separately establish whether that accepted work has been released. Read PROJECT_STATUS.md, the specification, roadmap, changelog, architecture, testing, deployment and rollback records before starting or resuming release work. Inspect the working tree, branch and remotes, recent commits and tags, GitHub Releases, workflow runs and live deployment. Verify work that is already complete and preserve in-progress changes.
+
+| Milestone | Completion evidence |
+| --- | --- |
+| Implementation completed | Reviewed scope, applicable phase acceptance criteria, accurate version information, changelog and user guide |
+| Automated testing completed | Recorded lint, type checks, applicable automated and regression test results, a successful production-mode build, and hosted CI for the exact release revision |
+| Manual acceptance completed | Explicit user or authorized maintainer sign-off identifying the tested candidate, its version and revision or build identity, test environment, date and any accepted limitations |
+| Source code committed and pushed | Release commit exists on the remote production branch, required PRs are merged, and required status checks and approvals passed |
+| GitHub Release published | An annotated remote SemVer tag resolves to the verified release commit. A published GitHub Release exists with release notes, the exact production artifact, checksum and applicable supporting materials. Use prereleases for development-stage versions below v1.0.0 |
+| Production deployment completed | The approved production workflow deployed the archived release artifact and recorded its URL and run or deployment ID |
+| Production verification completed | Hosted revision and version match the release. Record successful asset/base-path checks and basic browser smoke results, including console errors, help, storage and service-worker behavior where applicable |
+| Rollback checkpoint established | The archive and checksum are recoverable independently of CI artifact retention. Record the tag, source SHA, lockfile, compatibility, production URL, workflow, previous checkpoint and restore procedure. Rehearse restoration in an isolated environment where practical |
+
+Implementation and staging testing may be committed and pushed before acceptance on non-production branches. Manual acceptance is a separate human decision on the tested candidate and is required before publishing or deploying it. If material changes affect previously accepted behavior, test the changes and obtain renewed acceptance for the affected scope. Record the relationship between the candidate and release revisions when promotion adds administrative changes or a merge commit. Confirm the accepted behavior, lockfile and compatibility before publication. Protect the production branch, exclude private projects, credentials and temporary artifacts from Git, and use the established release and deployment workflows. Never replace an existing version tag or published artifact to resolve a conflict.
+
+Automate verification, artifact generation and production promotion where practical. Use a human approval gate for production publishing and deployment. Promote the checksum-verified archive from the GitHub Release instead of rebuilding during deployment. Keep development, staging and production storage isolated. Verify the live site separately from a successful workflow result. For rollback, restore application files separately from project data. Preserve backups and check schema, IndexedDB migrations and cache compatibility before any data action.
+
+A phase is fully released only after all applicable milestones have been completed and verified and the continuity records have been updated and pushed. Record each milestone individually using PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE. Use NOT APPLICABLE only with a documented reason. Missing access, credentials or approvals are blockers. Explain the blocker and the exact recovery step without claiming verification. Update documentation on the appropriate branch without moving a published release tag.
+
+Do not begin the next development phase until the previous phase has been accepted, published, deployed, production-verified and archived as a recoverable release. After closing the gate, use the roadmap to identify the next phase and branch from the verified release baseline following repository policy. Define acceptance criteria, dependencies, regression risks, schema impact and the test approach before implementation. Preserve verified behavior, stop after preparing the next candidate for manual acceptance, and wait for acceptance before publishing it. Report the previous phase release and next phase implementation separately when both occur in one iteration.
 
 ---
 
@@ -1926,7 +1949,7 @@ Follow these rules throughout the project:
 
 2. Implement one coherent development phase at a time.
 
-3. Do not begin a new major phase until the current phase meets its mandatory acceptance criteria.
+3. Do not begin a new major phase until the current phase meets its mandatory acceptance criteria and passes the release completion gate in Section 17.5.
 
 4. Do not remove previously working functionality without explicit approval.
 
@@ -2032,7 +2055,7 @@ For every manual test, specify:
 - Risks.
 - Proposed acceptance criteria.
 
-Wait for user acceptance before proceeding to the next major development phase unless explicitly authorized to continue.
+Wait for manual acceptance and satisfy the release completion gate in Section 17.5 before proceeding to the next major development phase.
 
 ---
 
@@ -2054,6 +2077,7 @@ Create a PROJECT_STATUS.md file containing:
 - Latest stable release.
 - Project schema version.
 - Next implementation tasks.
+- Separate evidence for each milestone in Section 17.5, including the latest implemented, automatically tested, manually accepted, published, deployed and production-verified versions and the latest rollback checkpoint.
 
 Update this file at the end of every development iteration.
 
@@ -2067,7 +2091,7 @@ At the beginning of a new session:
 6. Identify uncommitted changes.
 7. Confirm dependency compatibility.
 8. Reproduce relevant tests.
-9. Resume from the documented checkpoint.
+9. Verify the previous phase's release gate from the milestone evidence before continuing to the next phase. Resume incomplete release work from the documented checkpoint.
 
 Do not restart the project or recreate existing functionality unnecessarily.
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { PlanPoint } from "../domain/geometry/coordinates";
 import { distance, isPlanPoint } from "../domain/geometry/plan";
+import { displayUnitSchema } from "../domain/project/schema";
 import type { ProjectDocument } from "../domain/project/schema";
 import {
   addWall,
@@ -15,6 +16,16 @@ import { PlanCanvas } from "./PlanCanvas";
 import type { Tool } from "./PlanCanvas";
 import { WallControls } from "./WallControls";
 import { useProject } from "./useProject";
+
+const displayUnits = {
+  metric: { unit: "mm", label: "Metric (mm)", factor: 1, decimals: 2 },
+  metres: { unit: "m", label: "Metres (m)", factor: 1000, decimals: 3 },
+  imperial: { unit: "in", label: "Imperial (in)", factor: 25.4, decimals: 2 },
+  feet: { unit: "ft", label: "Feet (ft)", factor: 304.8, decimals: 3 },
+} satisfies Record<
+  ProjectDocument["displayUnits"],
+  { unit: string; label: string; factor: number; decimals: number }
+>;
 
 function firstFloor(project: ProjectDocument): Floor {
   const floor = project.floors[0];
@@ -45,10 +56,9 @@ export function Editor({ version }: { version: string }) {
   const floor = firstFloor(project);
   const segments = useMemo(() => wallSegments(floor), [floor]);
   const active = segments.find((segment) => segment.wall.id === selected);
-  const factor = project.displayUnits === "imperial" ? 25.4 : 1;
-  const unit = factor === 1 ? "mm" : "in";
+  const { factor, unit, decimals } = displayUnits[project.displayUnits];
   const formatLength = (value: number) =>
-    `${Number((value / factor).toFixed(2))} ${unit}`;
+    `${Number((value / factor).toFixed(decimals))} ${unit}`;
   const disabled = model.busy !== null;
 
   function applyFloor(update: (floor: Floor) => Floor) {
@@ -516,18 +526,21 @@ export function Editor({ version }: { version: string }) {
                 <select
                   value={project.displayUnits}
                   onChange={(event) => {
-                    const value =
-                      event.currentTarget.value === "imperial"
-                        ? "imperial"
-                        : "metric";
+                    const value = displayUnitSchema.safeParse(
+                      event.currentTarget.value,
+                    );
+                    if (!value.success) return;
                     model.edit((current) => ({
                       ...current,
-                      displayUnits: value,
+                      displayUnits: value.data,
                     }));
                   }}
                 >
-                  <option value="metric">Metric (mm)</option>
-                  <option value="imperial">Imperial (in)</option>
+                  {displayUnitSchema.options.map((value) => (
+                    <option key={value} value={value}>
+                      {displayUnits[value].label}
+                    </option>
+                  ))}
                 </select>
               </label>
             </fieldset>

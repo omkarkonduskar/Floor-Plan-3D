@@ -22,6 +22,45 @@ async function rename(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 }
 
+test("draws in metres, edits in decimal feet, and keeps the saved unit preference", async ({
+  page,
+}) => {
+  await ready(page);
+  const units = page.getByRole("combobox", { name: "Units", exact: true });
+  await units.selectOption("metres");
+  await expect(
+    page.getByRole("combobox", { name: "Grid spacing" }),
+  ).toContainText("0.5 m");
+  await page.getByRole("button", { name: "Draw wall", exact: true }).click();
+  await page.getByLabel("Length (m)", { exact: true }).fill("3.048");
+  await page.getByRole("button", { name: "Add exact wall" }).click();
+  await page.getByRole("button", { name: "Finish wall chain" }).click();
+  await units.selectOption("feet");
+  await page.getByRole("button", { name: "Wall 1 10 ft", exact: true }).click();
+  const lengthFeet = page.getByLabel("Length (ft)", { exact: true });
+  await expect(lengthFeet).toHaveValue("10");
+  await lengthFeet.fill("12.5");
+  await page.getByRole("button", { name: "Apply wall changes" }).click();
+  await units.selectOption("metric");
+  await expect(page.getByLabel("Length (mm)", { exact: true })).toHaveValue(
+    "3810",
+  );
+  await units.selectOption("imperial");
+  await expect(page.getByLabel("Length (in)", { exact: true })).toHaveValue(
+    "150",
+  );
+  await units.selectOption("feet");
+  await page.getByRole("button", { name: "Save locally" }).click();
+  await expect(
+    page.getByText("Project saved locally.", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(units).toHaveValue("feet");
+  await expect(
+    page.getByRole("button", { name: "Wall 1 12.5 ft", exact: true }),
+  ).toBeVisible();
+});
+
 test("draws a precise connected plan, modifies it, and restores the saved project", async ({
   page,
 }) => {
