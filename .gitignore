@@ -1,0 +1,8 @@
+node_modules/
+.vs/
+dist/
+dist-staging/
+playwright-report/
+test-results/
+coverage/
+.env*.local

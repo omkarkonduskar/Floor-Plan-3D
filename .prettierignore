@@ -1,0 +1,7 @@
+PROJECT_SPECIFICATION.md
+pnpm-lock.yaml
+dist/
+dist-staging/
+playwright-report/
+test-results/
+coverage/

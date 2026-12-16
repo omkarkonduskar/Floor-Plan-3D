@@ -1,0 +1,141 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #172a2e;
+  background: #e9eeec;
+  font-synthesis: none;
+}
+body {
+  margin: 0;
+}
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.topbar,
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem clamp(1rem, 4vw, 3rem);
+  background: #133338;
+  color: #f2f8f6;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 650;
+}
+.brand-mark,
+.plan-mark {
+  display: block;
+  border-style: solid;
+}
+.brand-mark {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-width: 2px 2px 5px 5px;
+  border-color: #a1dbc8;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.85rem;
+}
+button:hover {
+  background: #2e757126;
+}
+:focus-visible {
+  outline: 3px solid #cc7026;
+  outline-offset: 4px;
+}
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 1rem;
+  padding: 0.6rem;
+  background: white;
+  clip-path: inset(50%);
+}
+.skip-link:focus {
+  clip-path: none;
+}
+.workspace {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  margin: clamp(0.75rem, 3vw, 2.25rem);
+  border: 1px solid #b7c8c4;
+  border-radius: 0.65rem;
+  overflow: clip;
+  background: #f8faf9;
+}
+.workspace-header {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid #cbd7d3;
+}
+h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.workspace-body {
+  display: grid;
+  place-items: center;
+  min-height: 18rem;
+  padding: 2rem 1rem;
+}
+.empty-state {
+  max-width: 22rem;
+  text-align: center;
+}
+.empty-state h2 {
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  margin: 1.15rem 0 0.45rem;
+}
+.empty-state p {
+  line-height: 1.55;
+  color: #445c5e;
+  margin: 0;
+}
+.plan-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-inline: auto;
+  border-width: 2px 2px 12px 12px;
+  border-color: #2d6b65;
+}
+.statusbar {
+  font-size: 0.82rem;
+}
+dialog {
+  width: min(28rem, calc(100% - 2rem));
+  border: 1px solid #bdceca;
+  border-radius: 0.65rem;
+  padding: 1.5rem;
+  color: #172a2e;
+  background: #f8faf9;
+}
+dialog h2 {
+  margin-top: 0;
+}
+dialog p {
+  line-height: 1.55;
+}
+dialog::backdrop {
+  background: #102f34a8;
+}
+@media (forced-colors: active) {
+  .brand-mark,
+  .plan-mark {
+    border-color: currentColor;
+  }
+}
