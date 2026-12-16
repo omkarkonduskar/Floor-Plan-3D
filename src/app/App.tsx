@@ -45,7 +45,7 @@ export function App() {
 
       <dialog ref={about} aria-labelledby="about-title">
         <h2 id="about-title">About Floor Plan 3D</h2>
-        <p>Version {version} · Phase 1</p>
+        <p>Version {version} · Phase 2</p>
         <p>
           Floor Plan 3D is a local-first floor plan editor in development,
           licensed under MIT.
@@ -72,6 +72,18 @@ export function App() {
           Use the wheel or the zoom buttons. Drag with the Pan tool, middle
           mouse button, or Space held while the canvas has focus. Grid controls
           visibility and Snap controls alignment.
+        </p>
+        <h3>Architectural tools</h3>
+        <p>
+          Use Door or Window and click a host wall. Closed outlines show room
+          labels and usable areas. Select a room in the sidebar to rename it.
+          Use Dimension for two points or Dimension selected wall for a
+          measurement linked to the wall.
+        </p>
+        <p>
+          Import a reference image, choose Calibrate image, pick two visible
+          points and enter their real distance. The calibration rescales the
+          image around the first point.
         </p>
         <h3>Save and share</h3>
         <p>

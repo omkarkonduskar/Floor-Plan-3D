@@ -4,4 +4,6 @@ The static build bundles React 19.3.1, React DOM 19.3.1, Scheduler 0.28.0 and Zo
 
 Direct development dependencies are recorded in `package.json` and transitive versions in `pnpm-lock.yaml`. TypeScript and Playwright are Apache-2.0. Vite, its React plugin, Vitest, Testing Library, jsdom, ESLint, typescript-eslint, React Hooks lint rules, Prettier and the installed DefinitelyTyped definitions are MIT. Playwright downloads browser binaries for testing only.
 
+Room clipping bundles polygon-clipping 0.15.7 and splaytree 3.2.4 (MIT), plus robust-predicates 3.0.3 (Unlicense). Their notices are included with the static build. [Polygon-clipping](https://github.com/mfogel/polygon-clipping) · [splaytree](https://github.com/w8r/splay-tree) · [robust-predicates](https://github.com/mourner/robust-predicates)
+
 The shell uses system fonts and original CSS shapes. It distributes no third-party images, icons, textures, models, fonts or example projects.

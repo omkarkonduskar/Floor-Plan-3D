@@ -29,6 +29,8 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone le
 
 Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
 
+Before rolling back the Phase 2 candidate, export the current plan as schema 2 JSON and retain it. v0.1.0 reads its existing `current` record. Phase 2 writes `current-v2` in the same build-mode database and leaves `current` intact. A schema 2 export cannot be imported into v0.1.0. Returning to v0.2.0 exposes the newer saved copy again. To rehearse, download the [v0.1.0 archive](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), verify the published checksum and follow the isolated preview steps above.
+
 ## Current checkpoints
 
 The current checkpoint is [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), source commit `eb6e45eab2b37d278831849916afa5b2334e78f9`. [CI 49823537228](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823537228) verified its source and pinned lockfile. [Pages run 49823871233](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/49823871233) published the same archived files to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/). User acceptance and production verification are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).

@@ -6,8 +6,26 @@ import type { SnapKind } from "../domain/geometry/plan";
 import type { WallSegment } from "../domain/project/walls";
 import { screenToPlan, zoomAt } from "./camera";
 import type { Camera } from "./camera";
+import {
+  ArchitecturalOverlay,
+  ArchitecturalUnderlay,
+  OpeningCuts,
+  WallBody,
+} from "./architectural/ArchitecturalLayers";
+import type { Floor } from "../domain/project/walls";
+import type { Room } from "../domain/geometry/rooms";
 
-export type Tool = "select" | "wall" | "pan";
+export type Tool =
+  | "select"
+  | "wall"
+  | "pan"
+  | "door"
+  | "window"
+  | "dimension"
+  | "reference-line"
+  | "text"
+  | "title"
+  | "calibrate";
 
 type Drag =
   | { kind: "pan"; pointer: number; screen: PlanPoint; camera: Camera }
@@ -33,6 +51,21 @@ interface Props {
   pick: (id: string | null) => void;
   draw: (point: PlanPoint) => void;
   move: (segment: WallSegment, start: PlanPoint, end: PlanPoint) => void;
+  architecture: {
+    floor: Floor;
+    rooms: Room[];
+    points: PlanPoint[];
+    unit: string;
+    factor: number;
+    showRooms: boolean;
+    showAnnotations: boolean;
+    showReferences: boolean;
+    click: (
+      point: PlanPoint,
+      wall: WallSegment | undefined,
+      openingId: string | null,
+    ) => void;
+  };
 }
 
 function localPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
@@ -55,8 +88,10 @@ export function PlanCanvas({
   pick,
   draw,
   move,
+  architecture,
 }: Props) {
   const gridId = useId();
+  const wallMask = useId();
   const drag = useRef<Drag | null>(null);
   const space = useRef(false);
   const [hover, setHover] = useState<{
@@ -156,6 +191,22 @@ export function PlanCanvas({
         target instanceof Element ? target.closest("[data-wall]") : null;
       const id = hit?.getAttribute("data-wall");
       const segment = segments.find((item) => item.wall.id === id);
+      const openingId =
+        target instanceof Element
+          ? (target.closest("[data-opening]")?.getAttribute("data-opening") ??
+            null)
+          : null;
+      if (tool !== "select" || openingId) {
+        const point = screenToPlan(screen, camera);
+        architecture.click(
+          ["dimension", "reference-line", "text", "title"].includes(tool)
+            ? snapAt(point).point
+            : point,
+          segment,
+          openingId,
+        );
+        return;
+      }
       pick(segment?.wall.id ?? null);
       if (!segment) return;
       const handle = hit?.getAttribute("data-handle");
@@ -218,6 +269,22 @@ export function PlanCanvas({
   }
 
   const activeWall = preview?.segment;
+  const shownSegments = segments.map((segment) => {
+    if (!activeWall || !preview) return segment;
+    const moved = (node: WallSegment["start"]) =>
+      node.id === activeWall.start.id
+        ? { ...node, ...preview.start }
+        : node.id === activeWall.end.id
+          ? { ...node, ...preview.end }
+          : node;
+    return { ...segment, start: moved(segment.start), end: moved(segment.end) };
+  });
+  const layers = {
+    ...architecture,
+    segments: shownSegments,
+    scale: camera.scale,
+  };
+  const hasOpenings = architecture.floor.openings.length > 0;
   const showDraft =
     tool === "wall" && draft && hover && !samePoint(draft, hover.point);
   const gridPixels = gridMm * camera.scale;
@@ -257,6 +324,13 @@ export function PlanCanvas({
         }}
       >
         <defs>
+          {hasOpenings && (
+            <OpeningCuts
+              floor={architecture.floor}
+              segments={shownSegments}
+              maskId={wallMask}
+            />
+          )}
           <pattern
             id={gridId}
             patternUnits="userSpaceOnUse"
@@ -282,36 +356,40 @@ export function PlanCanvas({
         <g
           transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}
         >
-          {segments.map((segment) => {
+          <ArchitecturalUnderlay {...layers} />
+          <g
+            mask={hasOpenings ? `url(#${wallMask})` : undefined}
+            pointerEvents="none"
+          >
+            {shownSegments.map((segment) => (
+              <WallBody
+                key={segment.wall.id}
+                segment={segment}
+                start={segment.start}
+                end={segment.end}
+              />
+            ))}
+            {shownSegments
+              .filter((segment) => segment.wall.id === selected)
+              .map(({ wall, start, end }) => (
+                <line
+                  key={wall.id}
+                  x1={start.x}
+                  y1={start.y}
+                  x2={end.x}
+                  y2={end.y}
+                  className="wall-stroke selected"
+                  strokeWidth={Math.max(2 / camera.scale, wall.thicknessMm)}
+                />
+              ))}
+          </g>
+          {shownSegments.map((segment) => {
             const { wall } = segment;
             const isSelected = selected === wall.id;
-            const { start, end } =
-              activeWall && preview
-                ? {
-                    start:
-                      segment.start.id === activeWall.start.id
-                        ? preview.start
-                        : segment.start.id === activeWall.end.id
-                          ? preview.end
-                          : segment.start,
-                    end:
-                      segment.end.id === activeWall.start.id
-                        ? preview.start
-                        : segment.end.id === activeWall.end.id
-                          ? preview.end
-                          : segment.end,
-                  }
-                : segment;
+            const { start, end } = segment;
             const line = { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
             return (
               <g key={wall.id}>
-                <line
-                  {...line}
-                  className={
-                    isSelected ? "wall-stroke selected" : "wall-stroke"
-                  }
-                  strokeWidth={Math.max(2 / camera.scale, wall.thicknessMm)}
-                />
                 <line
                   {...line}
                   data-wall={wall.id}
@@ -339,6 +417,7 @@ export function PlanCanvas({
               </g>
             );
           })}
+          <ArchitecturalOverlay {...layers} />
           {segments
             .filter((segment) => segment.wall.id === selected)
             .flatMap((segment) =>
