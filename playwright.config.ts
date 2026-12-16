@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { productionUrl, stagingUrl } from "./tests/e2e/urls";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -18,13 +19,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm preview --host 127.0.0.1 --port 4173 --strictPort",
-      url: "http://127.0.0.1:4173/",
+      command: `pnpm preview --host 127.0.0.1 --port ${new URL(productionUrl).port} --strictPort --bypass-lock`,
+      url: productionUrl,
     },
     {
-      command:
-        "pnpm preview --mode staging --base /staging/ --host 127.0.0.1 --port 4174 --strictPort",
-      url: "http://127.0.0.1:4174/staging/",
+      command: `pnpm preview --mode staging --base /staging/ --host 127.0.0.1 --port ${new URL(stagingUrl).port} --strictPort --bypass-lock`,
+      url: stagingUrl,
     },
   ],
 });

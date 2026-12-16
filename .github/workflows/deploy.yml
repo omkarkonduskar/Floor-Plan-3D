@@ -4,14 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish the initial staging site or promote both builds
+        description: Publish initial staging or release the accepted production build
         type: choice
         options: [initial-staging, production]
         required: true
       run_id:
-        description: Successful Verify static builds run for the release source
+        description: Successful Verify static builds push run for the dispatch commit
         type: string
         required: true
+      acceptance_url:
+        description: Link to the manual acceptance record (required for production)
+        type: string
 
 concurrency:
   group: github-pages
@@ -22,9 +25,40 @@ permissions:
   actions: read
 
 jobs:
-  deploy:
-    if: (inputs.target == 'initial-staging' && github.ref == 'refs/heads/develop') || (inputs.target == 'production' && github.ref == 'refs/heads/main')
+  verify-source:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify branch, CI run and release prerequisites
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          TARGET: ${{ inputs.target }}
+          ACCEPTANCE_URL: ${{ inputs.acceptance_url }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET" == initial-staging ]]; then
+            expected_branch=develop
+          elif [[ "$TARGET" == production ]]; then
+            expected_branch=main
+            [[ "$ACCEPTANCE_URL" == "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/"* ]]
+            [[ ! "$ACCEPTANCE_URL" =~ [[:space:]] ]]
+            gh api "repos/$GITHUB_REPOSITORY/environments/github-pages" \
+              | jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))'
+          else
+            exit 1
+          fi
+          [[ "$GITHUB_REF" == "refs/heads/$expected_branch" ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+            | jq -e --arg sha "$GITHUB_SHA" --arg branch "$expected_branch" \
+              '.conclusion == "success" and .path == ".github/workflows/verify.yml" and .event == "push" and .head_branch == $branch and .head_sha == $sha'
+
+  initial-staging:
+    if: inputs.target == 'initial-staging'
+    needs: verify-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read
@@ -34,33 +68,9 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Verify source run
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id }}
-          TARGET: ${{ inputs.target }}
-        run: |
-          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
-          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
-            | jq -er 'select(.conclusion == "success" and .path == ".github/workflows/verify.yml") | .head_sha')
-          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]]
-          if [[ "$TARGET" == "initial-staging" ]]; then
-            [[ "$source_sha" == "$GITHUB_SHA" ]]
-          else
-            git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA"
-            git diff --exit-code "$source_sha" "$GITHUB_SHA" -- . \
-              ':(exclude).github/workflows/deploy.yml' ':(exclude)DEPLOYMENT.md' \
-              ':(exclude)PROJECT_STATUS.md' ':(exclude)TESTING.md' ':(exclude)KNOWN_ISSUES.md'
-          fi
-          echo "revision=$source_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
         id: pages
-      - name: Prevent initial staging from replacing production
-        if: inputs.target == 'initial-staging'
+      - name: Require a previously unpublished site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
@@ -70,7 +80,51 @@ jobs:
             exit 1
           fi
       - uses: actions/download-artifact@v4
-        if: inputs.target == 'production'
+        with:
+          name: floor-plan-staging
+          path: site/staging
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Assemble initial staging site
+        run: |
+          test -f site/staging/index.html
+          printf '{"revision":"%s","environment":"staging"}\n' "$GITHUB_SHA" > site/staging/release.json
+          printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>Floor Plan 3D</title><p><a href="./staging/">Open staging</a></p></html>' > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: publish
+
+  production:
+    if: inputs.target == 'production'
+    needs: verify-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      page_url: ${{ steps.publish.outputs.page_url }}
+      version: ${{ steps.release.outputs.version }}
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Verify recorded environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            | jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "github-pages"))'
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
         with:
           name: floor-plan-production
           path: site
@@ -82,21 +136,37 @@ jobs:
           path: site/staging
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
-      - name: Assemble Pages site
+      - uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: release-report
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Package, publish and verify the release archive
+        id: release
         env:
-          TARGET: ${{ inputs.target }}
-          SOURCE_REVISION: ${{ steps.source.outputs.revision }}
-        run: |
-          test -f site/staging/index.html
-          printf '{"revision":"%s","environment":"staging"}\n' "$SOURCE_REVISION" > site/staging/release.json
-          if [[ "$TARGET" == "initial-staging" ]]; then
-            printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>Floor Plan 3D</title><p><a href="./staging/">Open staging</a></p></html>' > site/index.html
-          else
-            test -f site/index.html
-            printf '{"revision":"%s","environment":"production"}\n' "$SOURCE_REVISION" > site/release.json
-          fi
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ inputs.run_id }}
+          ACCEPTANCE_URL: ${{ inputs.acceptance_url }}
+        run: bash .github/scripts/publish-release.sh
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: verified-site
       - uses: actions/deploy-pages@v4
         id: publish
+
+  verify-production:
+    needs: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify live revision and assets
+        env:
+          SITE_URL: ${{ needs.production.outputs.page_url }}
+          VERSION: ${{ needs.production.outputs.version }}
+        run: bash .github/scripts/verify-pages.sh

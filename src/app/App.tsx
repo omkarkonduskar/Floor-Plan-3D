@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { version } from "../../package.json";
+import { Editor } from "../editor/Editor";
 
 export function App() {
   const about = useRef<HTMLDialogElement>(null);
+  const guide = useRef<HTMLDialogElement>(null);
 
   return (
     <div className="shell">
@@ -14,9 +16,14 @@ export function App() {
           <span className="brand-mark" aria-hidden="true" />
           <span>Floor Plan 3D</span>
         </div>
-        <button type="button" onClick={() => about.current?.showModal()}>
-          About
-        </button>
+        <div className="topbar-actions">
+          <button type="button" onClick={() => guide.current?.showModal()}>
+            Guide
+          </button>
+          <button type="button" onClick={() => about.current?.showModal()}>
+            About
+          </button>
+        </div>
       </header>
 
       <main
@@ -28,26 +35,54 @@ export function App() {
         <div className="workspace-header">
           <h1 id="workspace-title">Workspace</h1>
         </div>
-        <div className="workspace-body">
-          <div className="empty-state">
-            <span className="plan-mark" aria-hidden="true" />
-            <h2>The editor starts here</h2>
-            <p>Drawing and project saving are planned for the next phase.</p>
-          </div>
-        </div>
+        <Editor version={version} />
       </main>
 
       <footer className="statusbar">
-        <span>Architecture foundation</span>
+        <span>2D plan editor</span>
         <span>v{version}</span>
       </footer>
 
       <dialog ref={about} aria-labelledby="about-title">
         <h2 id="about-title">About Floor Plan 3D</h2>
-        <p>Version {version} · Phase 0</p>
+        <p>Version {version} · Phase 1</p>
         <p>
           Floor Plan 3D is a local-first floor plan editor in development,
           licensed under MIT.
+        </p>
+        <form method="dialog">
+          <button type="submit">Close</button>
+        </form>
+      </dialog>
+      <dialog ref={guide} className="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">2D editor guide</h2>
+        <h3>Draw and edit</h3>
+        <p>
+          Choose Draw wall and click the canvas to place connected endpoints.
+          Use the exact wall form for typed coordinates, length and clockwise
+          angle. Finish the chain with Escape or Finish wall chain.
+        </p>
+        <p>
+          Choose Select, then click a wall or choose it from the wall list. Drag
+          the wall or an endpoint, or use the properties form. Undo and Redo
+          step through committed edits.
+        </p>
+        <h3>Navigate the plan</h3>
+        <p>
+          Use the wheel or the zoom buttons. Drag with the Pan tool, middle
+          mouse button, or Space held while the canvas has focus. Grid controls
+          visibility and Snap controls alignment.
+        </p>
+        <h3>Save and share</h3>
+        <p>
+          Save locally writes one plan in this browser. It opens on reload.
+          Export JSON to keep a backup or move a plan between browsers. Import
+          JSON opens a file for review before you save it.
+        </p>
+        <p>
+          Use Ctrl/Cmd + S to save, Ctrl/Cmd + Z to undo, Ctrl/Cmd + Shift + Z
+          to redo, and Delete to remove the selected wall. Export a backup
+          before clearing browser site data.
         </p>
         <form method="dialog">
           <button type="submit">Close</button>

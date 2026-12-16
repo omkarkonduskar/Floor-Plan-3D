@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 export const PROJECT_SCHEMA_VERSION = 1;
+export const displayUnitSchema = z.enum([
+  "metric",
+  "metres",
+  "imperial",
+  "feet",
+]);
 
 const id = z.uuid();
 const finite = z.number().finite();
@@ -42,7 +48,7 @@ export const projectSchema = z
     name: z.string().trim().min(1),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
-    displayUnits: z.enum(["metric", "imperial"]),
+    displayUnits: displayUnitSchema,
     coordinates: z.strictObject({
       lengthUnit: z.literal(coordinateSystem.lengthUnit),
       planXAxis: z.literal(coordinateSystem.planXAxis),
