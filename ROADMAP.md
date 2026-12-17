@@ -13,4 +13,4 @@
 | 8     | 0.9.0   | Cross-browser, accessibility, security and release-candidate signoff                    |
 | 9     | 1.0.0   | Production release, archived artifacts and verified rollback                            |
 
-The specification defines mandatory acceptance criteria. Tailwind, specific third-party libraries, hosting provider, optional documentation site and later quality enhancements are implementation choices. Phase 0 is accepted. Phase 1 is accepted and released. The Phase 2 candidate has passed local staging verification. Phase 3 awaits manual acceptance, publication and production verification of Phase 2.
+The specification defines mandatory acceptance criteria. Tailwind, specific third-party libraries, hosting provider, optional documentation site and later quality enhancements are implementation choices. Phase 0 is accepted. Phase 1 is accepted and released. Phase 2 v0.2.0 is accepted, published, deployed, verified and archived. Phase 3 awaits authorization.

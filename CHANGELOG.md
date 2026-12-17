@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — Phase 2 architectural tools, staging candidate
+## 0.2.0 — Phase 2 architectural tools, released 2026-12-17
 
 - Added derived T, X and collinear wall junctions, editable split/join and usable room areas with thickness-aware boundaries.
 - Added host-linked doors and windows with editable styles, dimensions, swing and frame settings.

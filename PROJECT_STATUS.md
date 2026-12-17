@@ -1,30 +1,30 @@
 # Project status
 
-| Item                                | State                                                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Current version                     | v0.2.0 staging candidate                                                                               |
-| Current phase                       | Phase 2 — Architectural Tools                                                                          |
-| Current branch                      | `feature/phase-2-architectural-tools`                                                                  |
-| Latest local verification           | 2026-12-16. 45 Vitest and 55 browser tests passed. Both static builds passed                           |
-| Current hosted and accepted release | [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), source `eb6e45e`        |
-| Project schema                      | Version 2. Version 1 imports and local saves are supported through a copy migration                    |
-| Rollback                            | [v0.1.0 verified checkpoint](ROLLBACK.md#current-checkpoints), archive restored locally during Phase 2 |
-| Next implementation phase           | Phase 3 — Basic 3D Visualization. Blocked by the Phase 2 release gate and awaits authorization         |
+| Item                      | State                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Current version           | [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), published prerelease                                  |
+| Current phase             | Phase 2 — Architectural Tools, release complete                                                                                      |
+| Release source            | Protected main, tagged commit `1bdec1c0063426228117ef756808c0505136a2cf`                                                             |
+| Verification              | 45 Vitest and 55 browser cases locally. 45 Vitest and 33 browser cases on exact-revision hosted CI                                   |
+| Public sites              | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) |
+| Project schema            | Version 2, with copy migration for version 1 imports and local saves                                                                 |
+| Rollback                  | [Verified v0.2.0 archive and preceding v0.1.0 checkpoint](ROLLBACK.md#current-checkpoints)                                           |
+| Next implementation phase | Phase 3 — Basic 3D Visualization. Awaiting authorization                                                                             |
 
 ## Release milestone ledger — Phase 2, v0.2.0
 
-| Milestone                         | Status     | Evidence                                                                                                                      |
-| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Implementation completed          | PASS       | Wall junctions and split/join, hosted openings, usable room areas and labels, dimensions/notes, raster import and calibration |
-| Automated testing completed       | BLOCKED    | Local quality gates, 45 Vitest cases, 55 browser cases and both builds passed. Exact hosted release-revision CI is pending    |
-| Manual acceptance completed       | PASS       | The user manually verified and accepted v0.2.0. [Acceptance record](#phase-2-manual-acceptance)                               |
-| Source code committed and pushed  | BLOCKED    | Candidate recorded on the local feature branch. Protected remote release promotion is pending                                 |
-| GitHub Release published          | BLOCKED    | No v0.2.0 release or tag                                                                                                      |
-| Production deployment completed   | BLOCKED    | Public staging and production continue to serve v0.1.0                                                                        |
-| Production verification completed | NOT TESTED | Hosted v0.2.0 is pending                                                                                                      |
-| Rollback checkpoint established   | BLOCKED    | The v0.1.0 archive and checksum are verified and usable. The durable v0.2.0 archive awaits publication                        |
+| Milestone                         | Status | Evidence                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | PASS   | Wall junctions and split/join, hosted openings, usable room areas and labels, dimensions and notes, raster import and calibration                                                                                                                                                                                                                              |
+| Automated testing completed       | PASS   | Local quality gates, both builds, 45 Vitest and 55 browser cases. [Exact main CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50084904350) passed quality checks, both builds, 45 Vitest and 33 browser cases                                                                                                                                 |
+| Manual acceptance completed       | PASS   | Explicit user acceptance on 2026-12-17. [Acceptance record](https://github.com/omkarkonduskar/Floor-Plan-3D/blob/1bdec1c0063426228117ef756808c0505136a2cf/PROJECT_STATUS.md#phase-2-manual-acceptance)                                                                                                                                                         |
+| Source code committed and pushed  | PASS   | The accepted tree was promoted through [PR #6](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/6) and [PR #7](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/7) to the tagged revision above                                                                                                                                                        |
+| GitHub Release published          | PASS   | [v0.2.0 prerelease](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated tag, Pages archive, Playwright report and SHA-256 manifest                                                                                                                                                                                                 |
+| Production deployment completed   | PASS   | [Pages run 50085781185](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085781185) succeeded with required owner approval. Environment deployment record 8636326593. Both paths use the same artifact. The [first attempt](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085281618) failed to find the uploaded Pages artifact |
+| Production verification completed | PASS   | Live HTTP and Chrome checks passed on both paths. Production covered legacy-save preservation, room area, openings, linked dimension and save/reload. Staging covered narrow layout and storage isolation. An optional host-root favicon returned 404                                                                                                          |
+| Rollback checkpoint established   | PASS   | Both downloaded archives matched the release checksum manifest. Both extracted paths passed isolated Chrome rehearsal. [Checkpoint and data compatibility](ROLLBACK.md#current-checkpoints)                                                                                                                                                                    |
 
-The local candidate is in `dist-staging/`. Local production-mode output is in `dist/`. The original Phase 1 IndexedDB save remains intact after a Phase 2 save. See the [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
+See the [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
 
 ## Phase 2 manual acceptance
 
