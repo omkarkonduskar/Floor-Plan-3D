@@ -39,13 +39,13 @@ export function App() {
       </main>
 
       <footer className="statusbar">
-        <span>2D plan editor</span>
+        <span>2D editor and 3D preview</span>
         <span>v{version}</span>
       </footer>
 
       <dialog ref={about} aria-labelledby="about-title">
         <h2 id="about-title">About Floor Plan 3D</h2>
-        <p>Version {version} · Phase 2</p>
+        <p>Version {version} · Phase 3</p>
         <p>
           Floor Plan 3D is a local-first floor plan editor in development,
           licensed under MIT.
@@ -55,7 +55,7 @@ export function App() {
         </form>
       </dialog>
       <dialog ref={guide} className="guide" aria-labelledby="guide-title">
-        <h2 id="guide-title">2D editor guide</h2>
+        <h2 id="guide-title">Floor plan guide</h2>
         <h3>Draw and edit</h3>
         <p>
           Choose Draw wall and click the canvas to place connected endpoints.
@@ -84,6 +84,13 @@ export function App() {
           Import a reference image, choose Calibrate image, pick two visible
           points and enter their real distance. The calibration rescales the
           image around the first point.
+        </p>
+        <h3>Inspect in 3D</h3>
+        <p>
+          Choose 3D preview or Split view. Drag to orbit, right-drag to pan and
+          scroll to zoom. Use Fit building or Top view to reframe. Cutaway can
+          hide ceilings or lower walls to reveal the interior. Edit the 2D plan
+          or inspector to update the preview.
         </p>
         <h3>Save and share</h3>
         <p>

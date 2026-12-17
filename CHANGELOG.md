@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Phase 3 basic 3D visualization, staging candidate
+
+- Added 2D plan, 3D preview and split workspace views backed by the same project.
+- Added walls with through-wall door and window voids, room floor slabs, ceiling surfaces and basic lighting.
+- Added orbit, pan, zoom, fit, top view and three cutaway modes.
+- Added a WebGL 2 fallback that keeps the 2D workspace usable. Phase 2 JSON and local saves continue to use schema 2.
+
 ## 0.2.0 — Phase 2 architectural tools, released 2026-12-17
 
 - Added derived T, X and collinear wall junctions, editable split/join and usable room areas with thickness-aware boundaries.

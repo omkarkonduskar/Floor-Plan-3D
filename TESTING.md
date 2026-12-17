@@ -10,6 +10,41 @@ pnpm check
 
 GitHub CI uses the official Playwright image pinned to the test package version. For Linux hosts outside that image, use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
 
+## Phase 3 local results — v0.3.0
+
+Run date 2026-12-17. Windows, Node 24.24.0, pnpm 11.25.0 and Playwright 1.66.0. The final `pnpm check` passed with 48 Vitest cases and 65 Playwright cases. All 55 inherited browser regressions passed. Chromium, Firefox, WebKit, Chrome and Edge each ran 13 browser cases, including a real WebGL scene and a separate forced WebGL 2 failure test. No cases were skipped.
+
+| Check                                                           | Result                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frozen install, formatting, ESLint and TypeScript               | PASS                                                                                                                                                                                                                                     |
+| Geometry regression and new numeric fixtures                    | PASS. Tests check door and window apertures at multiple depths, under-window and over-opening solids, rotated coincident hosts, nested room holes, and slab and ceiling elevations                                                       |
+| Preview and editing integration                                 | PASS. Tests use the staging build to switch with Tab, draw in Split view, change cutaways, add and undo a door, redo, and reopen the saved plan                                                                                          |
+| Fallback and existing editor                                    | PASS. Blocking WebGL 2 leaves the editor usable at 390 px. Units, wall editing, storage, legacy migration, JSON, architecture and reference-image coverage passed                                                                        |
+| Cross-release JSON compatibility                                | PASS in isolated Chrome. A plan with a 4200 mm wall and hosted door exported from published v0.2.0 opened in local v0.3.0. The v0.3.0 export retained schema 2 and structurally identical floor data and opened back in published v0.2.0 |
+| Static output                                                   | PASS. `dist/` and `dist-staging/` built. Vite warned about the lazy 584.69 kB minified 3D chunk, 146.35 kB gzip                                                                                                                          |
+| Hosted exact-release CI, manual acceptance and production smoke | Pending for v0.3.0. Both public paths reported the verified v0.2.0 release                                                                                                                                                               |
+
+## Phase 3 manual acceptance — v0.3.0
+
+From the repository root, run the following commands and open [local staging](http://127.0.0.1:4174/staging/). Use a clean browser profile or export the existing staging plan before replacing it. Confirm the About dialog shows v0.3.0 and Phase 3.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build:staging
+pnpm preview --mode staging --base /staging/ --host 127.0.0.1 --port 4174 --strictPort --bypass-lock
+```
+
+| ID  | Actions                                                                                                                                                      | Expected result                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M31 | Set Metric (mm). Draw a closed rectangle from (0, 0) using 4000 mm at 0°, 3000 mm at 90°, 4000 mm at 180° and 3000 mm at −90°. Finish and choose Split view  | 2D shows one room of 10.97 m². 3D shows four wall runs and a floor slab in the same orientation                                                    |
+| M32 | Add a door to wall 1 and a window to wall 2. Use Roof off, orbit toward the openings, then change the window sill or width in the inspector                  | The door breaks the wall down to the floor. The window retains its sill and wall above. Both gaps update with the 2D edits                         |
+| M33 | Select Full building, Roof off and Low walls. Change the room ceiling height to 3000 mm and inspect Full building from the side                              | The ceiling becomes visible only in Full building. Low walls truncates walls at 1.2 m. Full building uses the edited ceiling height                |
+| M34 | Try drag, right-drag, scroll, Fit building and Top view. Focus the 2D canvas and press Tab. Return to Split view and edit wall thickness, then Undo and Redo | Camera controls frame and navigate the model. Tab switches views and moves focus to the view button. Both views follow committed edits and history |
+| M35 | Save locally, reload and reopen 3D. Import a v0.2.0 JSON backup and inspect it in Split view. Repeat a view switch at 390 px or on a phone                   | Saved and imported geometry matches the 2D plan. Narrow split view stacks without horizontal scrolling                                             |
+| M36 | In a browser profile or environment without WebGL 2, open 3D, return to 2D and add a wall                                                                    | The preview shows an explanation and the 2D editor remains usable                                                                                  |
+
+Record the URL, version, browser and device, check IDs and any accepted limitations when signing off. [User guide](USER_GUIDE.md) · [Known limitations](KNOWN_ISSUES.md)
+
 ## Phase 2 results — v0.2.0
 
 Windows, Node 24.24.0, pnpm 11.25.0, Playwright 1.66.0. The final run passed 45 Vitest cases and 55 browser cases, with zero failures. The five browser targets were Playwright Chromium, Firefox and WebKit and installed Chrome and Edge. Each browser ran three new architecture workflows and eight shell/core editor regressions. See the local `playwright-report/index.html` for individual results.

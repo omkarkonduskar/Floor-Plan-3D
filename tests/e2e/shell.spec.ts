@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import release from "../../package.json" with { type: "json" };
 import { productionUrl, stagingUrl } from "./urls";
 
 test("production shell supports keyboard navigation and About", async ({
@@ -7,7 +8,9 @@ test("production shell supports keyboard navigation and About", async ({
 }) => {
   await page.goto(productionUrl);
   await expect(page).toHaveTitle("Floor Plan 3D");
-  await expect(page.getByText("v0.2.0")).toBeVisible();
+  await expect(
+    page.getByText(`v${release.version}`, { exact: true }),
+  ).toBeVisible();
   const skipLink = page.getByRole("link", { name: "Skip to workspace" });
   const workspace = page.getByRole("main", { name: "Workspace" });
   const about = page.getByRole("button", { name: "About", exact: true });
