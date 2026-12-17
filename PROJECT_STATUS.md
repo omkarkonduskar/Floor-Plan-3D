@@ -17,7 +17,7 @@
 | --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Implementation completed          | PASS       | Wall junctions and split/join, hosted openings, usable room areas and labels, dimensions/notes, raster import and calibration |
 | Automated testing completed       | BLOCKED    | Local quality gates, 45 Vitest cases, 55 browser cases and both builds passed. Exact hosted release-revision CI is pending    |
-| Manual acceptance completed       | NOT TESTED | Ready for user staging acceptance. [Instructions](TESTING.md#phase-2-manual-acceptance)                                       |
+| Manual acceptance completed       | PASS       | The user manually verified and accepted v0.2.0. [Acceptance record](#phase-2-manual-acceptance)                               |
 | Source code committed and pushed  | BLOCKED    | Candidate recorded on the local feature branch. Protected remote release promotion is pending                                 |
 | GitHub Release published          | BLOCKED    | No v0.2.0 release or tag                                                                                                      |
 | Production deployment completed   | BLOCKED    | Public staging and production continue to serve v0.1.0                                                                        |
@@ -25,6 +25,10 @@
 | Rollback checkpoint established   | BLOCKED    | The v0.1.0 archive and checksum are verified and usable. The durable v0.2.0 archive awaits publication                        |
 
 The local candidate is in `dist-staging/`. Local production-mode output is in `dist/`. The original Phase 1 IndexedDB save remains intact after a Phase 2 save. See the [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
+
+## Phase 2 manual acceptance
+
+On 2026-12-17 the user reported manually verifying and accepting the Phase 2 v0.2.0 candidate at `5f25a14` and authorized publication and production deployment. No browser, test URL or exceptions were specified. The candidate passed 45 Vitest tests and 55 browser tests locally.
 
 ## Release milestone ledger — Phase 1, v0.1.0
 
