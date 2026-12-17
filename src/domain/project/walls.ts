@@ -1,4 +1,6 @@
 import type { PlanPoint } from "../geometry/coordinates";
+import { emptyArchitecture } from "./architecturalSchema";
+import { validateArchitecturalGeometry } from "./architecture";
 import {
   distance,
   isPlanPoint,
@@ -8,6 +10,7 @@ import {
 } from "../geometry/plan";
 import { coordinateSystem, PROJECT_SCHEMA_VERSION } from "./schema";
 import type { ProjectDocument } from "./schema";
+import { interpolate } from "../geometry/topology";
 
 export const MAX_WALLS = 1000;
 export const MAX_NODES = 2000;
@@ -38,6 +41,7 @@ export function createProject(version: string): ProjectDocument {
         slabThicknessMm: 200,
         nodes: [],
         walls: [],
+        ...emptyArchitecture(),
       },
     ],
   };
@@ -75,6 +79,7 @@ export function validateFloor(floor: Floor) {
       throw new Error("A wall already connects these endpoints.");
     pairs.add(pair);
   }
+  validateArchitecturalGeometry(floor);
 }
 
 export function validDimension(value: number) {
@@ -152,5 +157,132 @@ export function deleteWall(floor: Floor, wall: Wall): Floor {
       remaining.has(node.id) ||
       (node.id !== wall.startNodeId && node.id !== wall.endNodeId),
   );
-  return { ...floor, nodes, walls };
+  return {
+    ...floor,
+    nodes,
+    walls,
+    openings: floor.openings.filter((opening) => opening.wallId !== wall.id),
+    annotations: floor.annotations.filter(
+      (item) => item.kind !== "wall-dimension" || item.wallId !== wall.id,
+    ),
+  };
+}
+
+export function splitWall(
+  floor: Floor,
+  segment: WallSegment,
+  offsetMm: number,
+): Floor {
+  const length = distance(segment.start, segment.end);
+  if (
+    !Number.isFinite(offsetMm) ||
+    offsetMm < MIN_WALL_MM ||
+    length - offsetMm < MIN_WALL_MM
+  )
+    throw new Error(
+      "Split distance must be at least 1 mm from either endpoint.",
+    );
+  if (
+    floor.openings.some(
+      (item) =>
+        item.wallId === segment.wall.id &&
+        Math.abs(item.offsetMm - offsetMm) < item.widthMm / 2 - 1e-5,
+    )
+  )
+    throw new Error("A wall cannot be split through an opening.");
+  const point = interpolate(segment.start, segment.end, offsetMm / length);
+  const existing = floor.nodes.find((node) => samePoint(node, point));
+  const joint = existing ?? { ...point, id: crypto.randomUUID() };
+  const second = {
+    ...segment.wall,
+    id: crypto.randomUUID(),
+    startNodeId: joint.id,
+  };
+  const next = {
+    ...floor,
+    nodes: existing ? floor.nodes : [...floor.nodes, joint],
+    walls: floor.walls.flatMap((wall) =>
+      wall.id === segment.wall.id
+        ? [{ ...wall, endNodeId: joint.id }, second]
+        : [wall],
+    ),
+    openings: floor.openings.map((item) =>
+      item.wallId === segment.wall.id && item.offsetMm > offsetMm
+        ? { ...item, wallId: second.id, offsetMm: item.offsetMm - offsetMm }
+        : item,
+    ),
+  };
+  validateFloor(next);
+  return next;
+}
+
+export function joinWalls(
+  floor: Floor,
+  first: WallSegment,
+  otherId: string,
+): Floor {
+  const second = wallSegments(floor).find(
+    (item) => item.wall.id === otherId && item.wall.id !== first.wall.id,
+  );
+  if (!second) throw new Error("Choose a different wall to join.");
+  const joint = [first.start, first.end].find(
+    (node) => node.id === second.start.id || node.id === second.end.id,
+  );
+  if (!joint) throw new Error("The walls must share an endpoint.");
+  const firstReversed = first.start.id === joint.id;
+  const secondReversed = second.end.id === joint.id;
+  const start = firstReversed ? first.end : first.start;
+  const end = secondReversed ? second.start : second.end;
+  const a = distance(start, joint),
+    b = distance(joint, end);
+  if (Math.abs(distance(start, end) - (a + b)) > 1e-6)
+    throw new Error("Join requires a straight, end-to-end wall pair.");
+  if (
+    first.wall.thicknessMm !== second.wall.thicknessMm ||
+    (first.wall.heightMm ?? floor.defaultWallHeightMm) !==
+      (second.wall.heightMm ?? floor.defaultWallHeightMm)
+  )
+    throw new Error("The walls must have the same thickness and height.");
+  const next: Floor = {
+    ...floor,
+    walls: floor.walls
+      .filter((wall) => wall.id !== otherId)
+      .map((wall) =>
+        wall.id === first.wall.id
+          ? { ...wall, startNodeId: start.id, endNodeId: end.id }
+          : wall,
+      ),
+    openings: floor.openings.map((item) => {
+      if (item.wallId !== first.wall.id && item.wallId !== otherId) return item;
+      const fromSecond = item.wallId === otherId;
+      const reversed = fromSecond ? secondReversed : firstReversed;
+      const offsetMm =
+        (fromSecond ? a : 0) +
+        (reversed ? (fromSecond ? b : a) - item.offsetMm : item.offsetMm);
+      return {
+        ...item,
+        wallId: first.wall.id,
+        offsetMm,
+        side: reversed ? (item.side === 1 ? -1 : 1) : item.side,
+        hinge: reversed
+          ? item.hinge === "left"
+            ? "right"
+            : "left"
+          : item.hinge,
+      };
+    }),
+    annotations: floor.annotations.map((item) =>
+      item.kind === "wall-dimension" && item.wallId === otherId
+        ? { ...item, wallId: first.wall.id }
+        : item,
+    ),
+  };
+  if (
+    !next.walls.some(
+      (wall) => wall.startNodeId === joint.id || wall.endNodeId === joint.id,
+    )
+  )
+    next.nodes = next.nodes.filter((node) => node.id !== joint.id);
+  validateFloor(next);
+  return next;
 }

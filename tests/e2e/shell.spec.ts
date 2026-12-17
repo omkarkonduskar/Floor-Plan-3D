@@ -7,7 +7,7 @@ test("production shell supports keyboard navigation and About", async ({
 }) => {
   await page.goto(productionUrl);
   await expect(page).toHaveTitle("Floor Plan 3D");
-  await expect(page.getByText("v0.1.0")).toBeVisible();
+  await expect(page.getByText("v0.2.0")).toBeVisible();
   const skipLink = page.getByRole("link", { name: "Skip to workspace" });
   const workspace = page.getByRole("main", { name: "Workspace" });
   const about = page.getByRole("button", { name: "About", exact: true });

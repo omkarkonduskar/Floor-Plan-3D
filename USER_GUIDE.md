@@ -1,39 +1,44 @@
-# Floor Plan 3D user guide — v0.1.0
+# Floor Plan 3D user guide — v0.2.0
 
-Open the app from a static host or local preview. The workspace has a project bar, a drawing canvas and a properties panel. **Guide** opens a quick reference. **About** shows the version. Tab to **Skip to workspace** and press Enter to jump past the header.
+Open the workspace in a browser. **Guide** opens a quick reference. **About** shows the version. Press Tab and Enter on **Skip to workspace** to focus the editor.
 
-## Draw walls
+![Phase 2 staging workspace showing a measured living room, a hinged door and a window](docs/screenshots/v0.2.0-room.png)
 
-1. Choose **Draw wall**.
-2. Click the canvas to place a start point, then click again to create a wall. Keep clicking to draw connected walls. When snapping applies, the canvas shows a marker and the snap target.
-3. For exact geometry, enter **Start X**, **Start Y**, **Length** and **Angle**, then choose **Add exact wall**. After the first segment, the starting coordinates come from the last endpoint. Angles go clockwise from right. Use 0° for right, 90° for down, 180° for left, and −90° for up.
-4. Use **Finish wall chain** or press **Escape** outside a text field. The walls you already placed stay in the plan.
+## Draw and edit walls
 
-The **Grid** checkbox controls grid visibility. **Snap** applies to pointer input and aligns to nearby endpoints, midpoints, intersections, walls, or grid points. Grid spacing is selectable. At low zoom the canvas draws a coarser visual grid while snapping keeps the selected spacing. Exact dimensions use the values you enter.
+1. Choose **Draw wall** and click once to place the start. Click to add each connected segment. For exact coordinates, length and clockwise angle, use **Add exact wall**. For a rectangle, use 0°, 90°, 180° and −90° in sequence.
+2. Choose **Finish wall chain** or press Escape to finish. Choose **Select** and click a wall or its button in the wall list. Drag the body or an endpoint, or edit the numeric properties. Shared editable endpoints move together.
+3. **Split wall** divides the selected wall at the typed distance from its start. **Join walls** needs a straight end-to-end pair with matching thickness and height. A split through an opening is rejected. The floor plan automatically resolves intersecting source walls for room detection.
+4. **Grid** toggles the grid and **Snap** toggles pointer snapping. Use the wheel or zoom buttons, the **Pan** tool, middle-button drag, or Space plus drag on the focused canvas. **Fit plan** frames the wall plan. **Reset view** restores the initial camera.
+5. Use **Undo**, **Redo**, and **Delete wall** for edits. **Project settings → Units** supports mm, m, in and decimal ft. Switching units preserves geometry.
 
-## Select and modify walls
+## Add openings
 
-Choose **Select** and click a wall, or choose a wall in the **Walls** list. Drag the body to move it or drag a circular endpoint to reshape it. Moving a shared endpoint also moves that endpoint on connected walls. **Wall properties** lets you change the start coordinates, length, angle, thickness and height. **Apply wall changes** commits the form. The height is stored for later phases.
+Choose **Door** or **Window** and click the host wall at the desired location. You can also select a wall and use **Add door to wall** or **Add window to wall** for a centered opening. Pick the opening in the side panel to edit its type, center offset, width, height, frame thickness, materials and colour. Windows also have a sill height. **Flip opening** changes the side and **Mirror opening** switches hinge orientation. If the opening does not fit or overlaps another opening on the same host, move it or change its size before applying. Host deletion also removes its openings.
 
-**Delete wall** removes the selected wall. **Undo** and **Redo** step through committed edits, including whole drag operations. To select and edit without a mouse, tab to the wall list and use the numeric form.
+## Rooms and dimensions
 
-**Project settings → Units** lets you choose millimetres (mm), metres (m), decimal inches (in), or decimal feet (ft). The choice applies to numeric fields, wall measurements and grid spacing labels. Use decimal notation for feet, such as `12.5` ft for 12 ft 6 in. Switching units leaves the geometry and grid spacing unchanged. The document keeps millimetres internally. The current editor works on the first floor in the file.
+When walls enclose a space, the canvas displays a room label and usable area. Open its entry in **Rooms** to see the perimeter and edit its name, colour, category, label location and material metadata. Material names and ceiling heights are stored for later rendering. Keep the same enclosing source walls to preserve room properties through dimensional edits.
 
-## Navigate and save
+Choose **Dimension** and click two points. Use **Dimension selected wall** to attach a measurement that follows a wall as it changes. Change the signed offset to put a measurement on either side. **Reference line** also takes two points. **Text** and **Title** each place a mark with one click. Select any annotation in the sidebar to edit its text or formatting, hide it or delete it. Room labels, annotations and reference images can also be toggled as layers below the canvas.
 
-- Scroll over the canvas to zoom around the pointer. **Zoom in** and **Zoom out** use the centre of the view. **Fit plan** frames the walls and **Reset view** returns to the initial camera.
-- Choose **Pan** and drag, drag with the middle mouse button, or hold **Space** while dragging on a focused canvas.
-- **Save locally** writes one plan in this browser. It reopens on reload, and **Open saved** restores it on demand. **New** creates a blank plan. The app asks before discarding unsaved edits or replacing a different local save.
-- **Export JSON** downloads a project backup. **Import JSON** validates a selected file and opens it in the editor. Save the imported plan if you want it to reopen next time. JSON files up to 2 MiB are supported. Keep backups outside the browser before clearing site data.
-- If a second tab changes the save, export the work from the tab that reports a conflict before reloading. Clearing site data or using a different browser profile can make the local save unavailable. Staging and production save separately.
+## Import and calibrate a reference
 
-| Shortcut                             | Action                                                |
-| ------------------------------------ | ----------------------------------------------------- |
-| Ctrl/Cmd + S                         | Save locally                                          |
-| Ctrl/Cmd + Z                         | Undo an edit                                          |
-| Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y | Redo an edit                                          |
-| Delete                               | Delete selected wall                                  |
-| Escape                               | Finish the active wall chain or cancel an active drag |
-| Space + drag                         | Pan the focused canvas                                |
+1. Use **Import reference image**, paste an image with the editor focused, or drop one onto the workspace. The editor accepts PNG, JPEG and WebP up to 8 MiB and 40 megapixels and embeds a resized JPEG locally.
+2. Select the image to set its position, width, rotation, opacity, visibility or lock. Unlock and show it before calibration.
+3. Choose **Calibrate image**. Click the two ends of a distance you know in the image, then enter the real **Known distance** in the selected units and choose **Apply calibration**. The first point stays fixed. Draw walls over the scaled image while it is visible.
 
-Doors, windows, automatic room detection, annotations, 3D and offline installation are scheduled for later phases.
+## Save, restore and exchange
+
+**Save locally** keeps one working project per build mode and browser origin. **Open saved** or reload restores it. **Export JSON** saves a portable backup including reference images. **Import JSON** validates project version and contents before replacing the open plan. Keep backups outside the browser. A schema 1 local save is opened as a copy, and Phase 2 saves to a separate key so the older application can still access its original save. JSON v2 files require a compatible editor and are limited to 12 MiB.
+
+| Shortcut                             | Action                                     |
+| ------------------------------------ | ------------------------------------------ |
+| Ctrl/Cmd + S                         | Save locally                               |
+| Ctrl/Cmd + Z                         | Undo                                       |
+| Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y | Redo                                       |
+| Delete                               | Delete the selected wall                   |
+| Escape                               | Finish a wall chain or clear picked points |
+| Space + drag                         | Pan the focused canvas                     |
+
+Phase 2 edits the first floor. 3D openings, reference cropping, stairs and offline installation remain outside this candidate.

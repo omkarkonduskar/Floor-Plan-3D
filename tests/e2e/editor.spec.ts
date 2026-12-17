@@ -183,8 +183,8 @@ test("round-trips a downloaded project and preserves working data on invalid imp
   expect(download.suggestedFilename()).toBe("JSON-backup.json");
   const exported = JSON.parse(data.toString());
   expect(exported).toMatchObject({
-    applicationVersion: "0.1.0",
-    schemaVersion: 1,
+    applicationVersion: "0.2.0",
+    schemaVersion: 2,
     name: "JSON backup",
   });
 

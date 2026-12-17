@@ -1,14 +1,34 @@
 # Project status
 
-| Item                               | State                                                                         |
-| ---------------------------------- | ----------------------------------------------------------------------------- |
-| Current version                    | v0.1.0                                                                        |
-| Current phase                      | Phase 1 — Core 2D Editor, released 2026-12-16                                 |
-| Current branch                     | `develop` for integration and protected `main` for production                 |
-| Release source                     | `eb6e45eab2b37d278831849916afa5b2334e78f9`                                    |
-| Latest accepted and hosted release | [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0) |
-| Project schema                     | Version 1. Phase 1 is the first release to write project data                 |
-| Phase gate                         | All eight Phase 1 release milestones passed                                   |
+| Item                                | State                                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Current version                     | v0.2.0 staging candidate                                                                               |
+| Current phase                       | Phase 2 — Architectural Tools                                                                          |
+| Current branch                      | `feature/phase-2-architectural-tools`                                                                  |
+| Latest local verification           | 2026-12-16. 45 Vitest and 55 browser tests passed. Both static builds passed                           |
+| Current hosted and accepted release | [v0.1.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), source `eb6e45e`        |
+| Project schema                      | Version 2. Version 1 imports and local saves are supported through a copy migration                    |
+| Rollback                            | [v0.1.0 verified checkpoint](ROLLBACK.md#current-checkpoints), archive restored locally during Phase 2 |
+| Next implementation phase           | Phase 3 — Basic 3D Visualization. Blocked by the Phase 2 release gate and awaits authorization         |
+
+## Release milestone ledger — Phase 2, v0.2.0
+
+| Milestone                         | Status     | Evidence                                                                                                                      |
+| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | PASS       | Wall junctions and split/join, hosted openings, usable room areas and labels, dimensions/notes, raster import and calibration |
+| Automated testing completed       | BLOCKED    | Local quality gates, 45 Vitest cases, 55 browser cases and both builds passed. Exact hosted release-revision CI is pending    |
+| Manual acceptance completed       | PASS       | The user manually verified and accepted v0.2.0. [Acceptance record](#phase-2-manual-acceptance)                               |
+| Source code committed and pushed  | BLOCKED    | Candidate recorded on the local feature branch. Protected remote release promotion is pending                                 |
+| GitHub Release published          | BLOCKED    | No v0.2.0 release or tag                                                                                                      |
+| Production deployment completed   | BLOCKED    | Public staging and production continue to serve v0.1.0                                                                        |
+| Production verification completed | NOT TESTED | Hosted v0.2.0 is pending                                                                                                      |
+| Rollback checkpoint established   | BLOCKED    | The v0.1.0 archive and checksum are verified and usable. The durable v0.2.0 archive awaits publication                        |
+
+The local candidate is in `dist-staging/`. Local production-mode output is in `dist/`. The original Phase 1 IndexedDB save remains intact after a Phase 2 save. See the [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
+
+## Phase 2 manual acceptance
+
+On 2026-12-17 the user reported manually verifying and accepting the Phase 2 v0.2.0 candidate at `5f25a14` and authorized publication and production deployment. No browser, test URL or exceptions were specified. The candidate passed 45 Vitest tests and 55 browser tests locally.
 
 ## Release milestone ledger — Phase 1, v0.1.0
 
@@ -33,4 +53,4 @@ The user accepted v0.0.1 after manually verifying both hosted sites in Mozilla F
 
 There were no failures in the final hosted or local release test suites. The initial hosted PR run passed after a slow browser dependency installation. Subsequent release checks used the pinned Playwright image. [Testing](TESTING.md) · [Known limitations](KNOWN_ISSUES.md) · [Deployment](DEPLOYMENT.md)
 
-Phase 2 has not started.
+The previous Phase 1 record is retained for continuity.
