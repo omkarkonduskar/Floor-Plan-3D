@@ -1,4 +1,9 @@
-import { PROJECT_SCHEMA_VERSION, projectSchema } from "./schema";
+import {
+  legacyProjectSchema,
+  migrateLegacy,
+  PROJECT_SCHEMA_VERSION,
+  projectSchema,
+} from "./schema";
 import type { ProjectDocument } from "./schema";
 import {
   MAX_FLOORS,
@@ -8,14 +13,14 @@ import {
   validDimension,
 } from "./walls";
 
-export const PROJECT_FILE_LIMIT = 2 * 1024 * 1024;
+export const PROJECT_FILE_LIMIT = 12 * 1024 * 1024;
 
 export function readProject(text: string): ProjectDocument {
   if (
     text.length > PROJECT_FILE_LIMIT ||
     new TextEncoder().encode(text).byteLength > PROJECT_FILE_LIMIT
   )
-    throw new Error("Project JSON is larger than 2 MiB.");
+    throw new Error("Project JSON is larger than 12 MiB.");
   let data: unknown;
   try {
     data = JSON.parse(text.replace(/^\uFEFF/, ""));
@@ -26,6 +31,7 @@ export function readProject(text: string): ProjectDocument {
     typeof data === "object" &&
     data !== null &&
     "schemaVersion" in data &&
+    data.schemaVersion !== 1 &&
     data.schemaVersion !== PROJECT_SCHEMA_VERSION
   )
     throw new Error(
@@ -55,7 +61,16 @@ export function readProject(text: string): ProjectDocument {
         "Project exceeds the editor limits for floors, walls or nodes.",
       );
   }
-  const parsed = projectSchema.safeParse(data);
+  const legacy =
+    typeof data === "object" &&
+    data !== null &&
+    "schemaVersion" in data &&
+    data.schemaVersion === 1;
+  if (legacy && new TextEncoder().encode(text).byteLength > 2 * 1024 * 1024)
+    throw new Error("Legacy project JSON is larger than 2 MiB.");
+  const parsed = legacy
+    ? legacyProjectSchema.transform(migrateLegacy).safeParse(data)
+    : projectSchema.safeParse(data);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const location = issue?.path.join(".");
@@ -84,6 +99,6 @@ export function writeProject(project: ProjectDocument, version: string) {
     return readable;
   const compact = JSON.stringify(document);
   if (encoder.encode(compact).byteLength > PROJECT_FILE_LIMIT)
-    throw new Error("Project exceeds the 2 MiB JSON limit.");
+    throw new Error("Project exceeds the 12 MiB JSON limit.");
   return compact;
 }

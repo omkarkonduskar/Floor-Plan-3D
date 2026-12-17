@@ -18,7 +18,7 @@ it("exposes a workspace landmark, skip link and build version", async () => {
       .getByRole("link", { name: "Skip to workspace" })
       .getAttribute("href"),
   ).toBe("#workspace");
-  expect(screen.getByText("v0.1.0")).toBeTruthy();
+  expect(screen.getByText("v0.2.0")).toBeTruthy();
   expect(await screen.findByText("Ready to edit")).toBeTruthy();
 });
 

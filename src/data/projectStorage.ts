@@ -1,5 +1,6 @@
 const TABLE = "projects";
-const KEY = "current";
+const KEY = "current-v2";
+const LEGACY_KEY = "current";
 
 export function projectDatabaseName(mode: string) {
   const environment =
@@ -41,38 +42,54 @@ async function withProject(
 ) {
   const db = await connect();
   try {
-    return await new Promise<string | null>((resolve, reject) => {
-      const tx = db.transaction(TABLE, mode);
-      const store = tx.objectStore(TABLE);
-      const request = store.get(KEY);
-      let value: string | null = null;
-      let issue: Error | undefined;
-      request.onsuccess = () => {
-        const stored: unknown = request.result;
-        if (stored !== undefined && typeof stored !== "string") {
-          issue = new Error("The local project record is unreadable.");
-          tx.abort();
-          return;
-        }
-        value = stored ?? null;
-        if (!update) return;
-        if (value !== update.expected) {
-          issue = new Error(
-            "The local save changed in another tab. Export your work before reloading.",
+    return await new Promise<{ raw: string; expected: string | null } | null>(
+      (resolve, reject) => {
+        const tx = db.transaction(TABLE, mode);
+        const store = tx.objectStore(TABLE);
+        const request = store.get(KEY);
+        let saved: { raw: string; expected: string | null } | null = null;
+        let issue: Error | undefined;
+        request.onsuccess = () => {
+          const stored: unknown = request.result;
+          if (stored !== undefined && typeof stored !== "string") {
+            issue = new Error("The local project record is unreadable.");
+            tx.abort();
+            return;
+          }
+          const value = stored ?? null;
+          if (!update) {
+            if (value !== null) saved = { raw: value, expected: value };
+            else {
+              const legacy = store.get(LEGACY_KEY);
+              legacy.onsuccess = () => {
+                const raw: unknown = legacy.result;
+                if (typeof raw === "string") saved = { raw, expected: null };
+                else if (raw !== undefined) {
+                  issue = new Error("The Phase 1 save is unreadable.");
+                  tx.abort();
+                }
+              };
+            }
+            return;
+          }
+          if (value !== update.expected) {
+            issue = new Error(
+              "The local save changed in another tab. Export your work before reloading.",
+            );
+            tx.abort();
+            return;
+          }
+          store.put(update.value, KEY);
+        };
+        tx.oncomplete = () => resolve(saved);
+        tx.onabort = () =>
+          reject(
+            issue ??
+              tx.error ??
+              new Error("The local storage transaction was interrupted."),
           );
-          tx.abort();
-          return;
-        }
-        store.put(update.value, KEY);
-      };
-      tx.oncomplete = () => resolve(value);
-      tx.onabort = () =>
-        reject(
-          issue ??
-            tx.error ??
-            new Error("The local storage transaction was interrupted."),
-        );
-    });
+      },
+    );
   } finally {
     db.close();
   }

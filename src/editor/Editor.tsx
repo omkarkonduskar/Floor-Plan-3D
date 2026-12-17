@@ -8,6 +8,8 @@ import {
   addWall,
   deleteWall,
   editWall,
+  joinWalls,
+  splitWall,
   wallSegments,
 } from "../domain/project/walls";
 import type { Floor, WallSegment } from "../domain/project/walls";
@@ -16,6 +18,9 @@ import { PlanCanvas } from "./PlanCanvas";
 import type { Tool } from "./PlanCanvas";
 import { WallControls } from "./WallControls";
 import { useProject } from "./useProject";
+import { ArchitecturePanels } from "./architectural/ArchitecturePanels";
+import { useArchitecture } from "./architectural/useArchitecture";
+import { WallOperations } from "./architectural/WallOperations";
 
 const displayUnits = {
   metric: { unit: "mm", label: "Metric (mm)", factor: 1, decimals: 2 },
@@ -36,6 +41,7 @@ function firstFloor(project: ProjectDocument): Floor {
 export function Editor({ version }: { version: string }) {
   const [tool, setTool] = useState<Tool>("select");
   const [draft, setDraft] = useState<PlanPoint | null>(null);
+  const [session, setSession] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [camera, setCamera] = useState(initialCamera);
   const [grid, setGrid] = useState(true);
@@ -49,6 +55,7 @@ export function Editor({ version }: { version: string }) {
     setDraft(null);
     setSelected(null);
     setCamera(initialCamera);
+    setSession((value) => value + 1);
   }, []);
 
   const model = useProject(version, resetView);
@@ -69,10 +76,33 @@ export function Editor({ version }: { version: string }) {
     });
   }
 
+  const architecture = useArchitecture({
+    session,
+    tool,
+    floor,
+    segments,
+    selectedWall: active,
+    busy: disabled,
+    version: { unit, factor },
+    setTool,
+    commit: applyFloor,
+    prepareEdit: model.prepareEdit,
+    report: model.report,
+  });
+
   function chooseTool(next: Tool) {
     setTool(next);
     setDraft(null);
-    model.report("");
+    architecture.cancel();
+    const hints: Partial<Record<Tool, string>> = {
+      door: "Click a wall to place a door.",
+      window: "Click a wall to place a window.",
+      dimension: "Pick two points for a dimension.",
+      "reference-line": "Pick two points for a reference line.",
+      text: "Click the plan to place text.",
+      title: "Click the plan to place a title.",
+    };
+    model.report(hints[next] ?? "");
   }
 
   function draw(point: PlanPoint) {
@@ -126,6 +156,7 @@ export function Editor({ version }: { version: string }) {
     )
       return;
     setDraft(null);
+    architecture.cancel();
     model.step(type);
   }
 
@@ -174,6 +205,9 @@ export function Editor({ version }: { version: string }) {
       } else if (key === "escape" && draft) {
         setDraft(null);
         model.report("Wall chain finished.");
+      } else if (key === "escape" && architecture.points.length) {
+        architecture.cancel();
+        model.report("Point selection cleared.");
       } else if (key === "delete" && active) {
         event.preventDefault();
         remove();
@@ -214,7 +248,27 @@ export function Editor({ version }: { version: string }) {
               : "Ready to edit";
 
   return (
-    <div className="editor">
+    <div
+      className="editor"
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (file) void architecture.upload(file);
+      }}
+      onPaste={(event) => {
+        const file = Array.from(event.clipboardData.files).find((item) =>
+          item.type.startsWith("image/"),
+        );
+        if (file) {
+          event.preventDefault();
+          void architecture.upload(file);
+        }
+      }}
+    >
       <div className="project-bar">
         <div className="project-identity">
           <h2>{project.name}</h2>
@@ -320,6 +374,33 @@ export function Editor({ version }: { version: string }) {
             </div>
           </div>
 
+          <div
+            className="tool-strip architectural-toolbar"
+            role="group"
+            aria-label="Architectural tools"
+          >
+            {(
+              [
+                ["door", "Door"],
+                ["window", "Window"],
+                ["dimension", "Dimension"],
+                ["reference-line", "Reference line"],
+                ["text", "Text"],
+                ["title", "Title"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={tool === value}
+                onClick={() => chooseTool(value)}
+                disabled={disabled}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <PlanCanvas
             canvasRef={canvas}
             camera={camera}
@@ -335,6 +416,7 @@ export function Editor({ version }: { version: string }) {
             pick={setSelected}
             draw={draw}
             move={move}
+            architecture={architecture.layers}
           />
 
           <div className="view-strip">
@@ -394,6 +476,48 @@ export function Editor({ version }: { version: string }) {
                 ))}
               </select>
             </div>
+          </div>
+          <div
+            className="view-strip architecture-visibility"
+            role="group"
+            aria-label="Architectural layers"
+          >
+            <label>
+              <input
+                type="checkbox"
+                checked={architecture.visibility.showRooms}
+                onChange={(event) =>
+                  architecture.visibility.setShowRooms(
+                    event.currentTarget.checked,
+                  )
+                }
+              />{" "}
+              Room labels
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={architecture.visibility.showAnnotations}
+                onChange={(event) =>
+                  architecture.visibility.setShowAnnotations(
+                    event.currentTarget.checked,
+                  )
+                }
+              />{" "}
+              Dimensions and notes
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={architecture.visibility.showReferences}
+                onChange={(event) =>
+                  architecture.visibility.setShowReferences(
+                    event.currentTarget.checked,
+                  )
+                }
+              />{" "}
+              Reference images
+            </label>
           </div>
         </section>
 
@@ -460,6 +584,27 @@ export function Editor({ version }: { version: string }) {
                     }}
                   />
                 </fieldset>
+                <WallOperations
+                  wall={active}
+                  segments={segments}
+                  unit={unit}
+                  factor={factor}
+                  disabled={disabled}
+                  split={(offset) => {
+                    if (
+                      applyFloor((current) =>
+                        splitWall(current, active, offset),
+                      )
+                    )
+                      model.report("Wall split.");
+                  }}
+                  join={(other) => {
+                    if (
+                      applyFloor((current) => joinWalls(current, active, other))
+                    )
+                      model.report("Walls joined.");
+                  }}
+                />
                 <button
                   type="button"
                   className="delete-control"
@@ -501,6 +646,7 @@ export function Editor({ version }: { version: string }) {
               </ol>
             )}
           </section>
+          <ArchitecturePanels {...architecture.panels} />
           <section aria-labelledby="settings-title">
             <h3 id="settings-title">Project settings</h3>
             <p>{floor.name}</p>
@@ -548,6 +694,11 @@ export function Editor({ version }: { version: string }) {
         </aside>
       </div>
       <div className="editor-status">
+        {architecture.roomIssue && (
+          <span role="alert">
+            Room calculation unavailable. {architecture.roomIssue}
+          </span>
+        )}
         <span>
           {floor.name} · {segments.length}{" "}
           {segments.length === 1 ? "wall" : "walls"}

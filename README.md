@@ -1,6 +1,6 @@
 # Floor Plan 3D
 
-Floor Plan 3D is a browser-based, local-first floor plan editor. Version 0.1.0 adds 2D wall drawing, numeric editing, local save and restore, and JSON exchange.
+Floor Plan 3D is a browser-based, local-first floor plan editor. The v0.2.0 candidate adds doors, windows, automatic rooms, dimensions and calibrated reference images to the 2D workspace.
 
 ## Run locally
 

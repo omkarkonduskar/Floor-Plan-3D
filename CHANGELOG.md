@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — Phase 2 architectural tools, staging candidate
+
+- Added derived T, X and collinear wall junctions, editable split/join and usable room areas with thickness-aware boundaries.
+- Added host-linked doors and windows with editable styles, dimensions, swing and frame settings.
+- Added room properties, wall-linked and free measurements, labels, drawing titles and reference lines.
+- Added local reference image upload, paste and drop, layer controls and two-point calibration.
+- Added schema 1 import migration and a separate schema 2 IndexedDB slot that preserves the Phase 1 save.
+
 ## 0.1.0 — Phase 1 core 2D editor, released 2026-12-16
 
 - Added a 2D wall canvas with grid, snapping, pointer panning and zoom, fit and reset.

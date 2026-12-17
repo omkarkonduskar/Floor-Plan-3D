@@ -15,3 +15,5 @@ Future selections are provisional until pinned and tested for the relevant phase
 Phase 1 uses native SVG for the interactive plan. The wall renderer needs line hit targets and a transform, and guide and property access are available through HTML controls. This keeps the initial rendering adapter independent of a drawing-library dependency. Native IndexedDB serves one local save slot with transactional conflict checks, so the storage interface can stay small. React state and a reducer cover the single document and undo/redo. No dependency versions changed for v0.1.0.
 
 Primary references are the [Vite guide](https://vite.dev/guide/), [static hosting guide](https://vite.dev/guide/static-deploy), and [Vitest guide](https://vitest.dev/guide/).
+
+Phase 2 adds pinned polygon-clipping 0.15.7 for polygon difference, including concave outlines and nested voids. TypeScript still owns the source-wall junction graph and face traversal. Clipping runs locally, and the previous SVG, React and IndexedDB decisions remain in use. [Polygon-clipping upstream](https://github.com/mfogel/polygon-clipping)

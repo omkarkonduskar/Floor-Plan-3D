@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { coordinateSystem, projectSchema } from "./schema";
+import {
+  coordinateSystem,
+  legacyProjectSchema as projectSchema,
+} from "./schema";
 
 const projectId = "f76dc6ca-3553-4662-a78f-b338f446389d";
 const floorId = "81bdd5ed-d732-4fa2-a8f5-3673bd309420";

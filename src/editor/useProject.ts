@@ -18,7 +18,8 @@ export function useProject(version: string, resetView: () => void) {
     newHistory(createProject(value)),
   );
   const [clean, setClean] = useState<ProjectDocument | null>(history.project);
-  const [stored, setStored] = useState<string | null>(null);
+  const [stored, setStored] =
+    useState<Awaited<ReturnType<typeof loadLocalProject>>>(null);
   const [busy, setBusy] = useState<"loading" | "saving" | "importing" | null>(
     "loading",
   );
@@ -39,12 +40,16 @@ export function useProject(version: string, resetView: () => void) {
       try {
         const raw = await loadLocalProject();
         if (!current || raw === null) return;
-        const project = readProject(raw);
+        const project = readProject(raw.raw);
         setStored(raw);
         dispatch({ type: "replace", project });
         setSaved(project);
         setClean(project);
-        setMessage("Opened your local save.");
+        setMessage(
+          raw.expected === null
+            ? "Opened a copy of your Phase 1 save."
+            : "Opened your local save.",
+        );
         resetView();
       } catch (reason) {
         if (current)
@@ -107,6 +112,21 @@ export function useProject(version: string, resetView: () => void) {
     report("");
   }
 
+  async function prepareEdit(
+    prepare: () => Promise<(project: ProjectDocument) => ProjectDocument>,
+  ) {
+    if (busy) return false;
+    setBusy("importing");
+    try {
+      return edit(await prepare());
+    } catch (reason) {
+      report("", messageOf(reason, "The import could not be completed."));
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
   function canReplace() {
     return (
       !dirty ||
@@ -128,7 +148,7 @@ export function useProject(version: string, resetView: () => void) {
     setBusy("importing");
     try {
       if (file.size > PROJECT_FILE_LIMIT)
-        throw new Error("Project JSON is larger than 2 MiB.");
+        throw new Error("Project JSON is larger than 12 MiB.");
       const project = readProject(await file.text());
       if (!canReplace()) return;
       replace(project, "imported");
@@ -155,8 +175,8 @@ export function useProject(version: string, resetView: () => void) {
     setBusy("saving");
     try {
       const raw = writeProject(project, version);
-      await saveLocalProject(stored, raw);
-      setStored(raw);
+      await saveLocalProject(stored?.expected ?? null, raw);
+      setStored({ raw, expected: raw });
       setSaved(project);
       setClean(project);
       report("Project saved locally.");
@@ -179,7 +199,7 @@ export function useProject(version: string, resetView: () => void) {
         report("", "There is no local save to open.");
         return;
       }
-      const project = readProject(raw);
+      const project = readProject(raw.raw);
       setStored(raw);
       replace(project, "saved");
       report("Opened your local save.");
@@ -221,6 +241,7 @@ export function useProject(version: string, resetView: () => void) {
     message,
     error,
     edit,
+    prepareEdit,
     step,
     newProject,
     importFile,

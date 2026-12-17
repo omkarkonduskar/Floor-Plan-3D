@@ -4,7 +4,20 @@ import { addWall, createProject } from "./walls";
 
 it("round-trips the existing schema including writer version, units and project identity", () => {
   const foundation = createProject("0.0.1");
-  expect(readProject(JSON.stringify(foundation))).toEqual(foundation);
+  const legacy = {
+    ...foundation,
+    schemaVersion: 1,
+    floors: foundation.floors.map((floor) => ({
+      id: floor.id,
+      name: floor.name,
+      elevationMm: floor.elevationMm,
+      defaultWallHeightMm: floor.defaultWallHeightMm,
+      slabThicknessMm: floor.slabThicknessMm,
+      nodes: floor.nodes,
+      walls: floor.walls,
+    })),
+  };
+  expect(readProject(JSON.stringify(legacy))).toEqual(foundation);
   expect(readProject(writeProject(foundation, "0.1.0"))).toEqual({
     ...foundation,
     applicationVersion: "0.1.0",
@@ -28,9 +41,9 @@ it.each(["metric", "imperial", "metres", "feet"] as const)(
 
 it.each([
   ["{", "valid JSON"],
-  ['{"schemaVersion":2}', "schema version is unsupported"],
+  ['{"schemaVersion":3}', "schema version is unsupported"],
   ['{"schemaVersion":1,"name":"No geometry"}', "Invalid project"],
-  [" ".repeat(PROJECT_FILE_LIMIT + 1), "larger than 2 MiB"],
+  [" ".repeat(PROJECT_FILE_LIMIT + 1), "larger than 12 MiB"],
 ])("rejects untrusted JSON with a useful error (%#)", (text, message) => {
   expect(() => readProject(text)).toThrow(message);
 });
