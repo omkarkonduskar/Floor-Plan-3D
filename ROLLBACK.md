@@ -33,6 +33,8 @@ Before rolling back Phase 2 v0.2.0, export the current plan as schema 2 JSON and
 
 ## Current checkpoints
 
+For the Phase 3 staging candidate, v0.2.0 remains the production checkpoint below. Phase 3 uses the same schema 2 JSON and `current-v2` IndexedDB record as Phase 2, with no database migration. A rollback on the same origin and build mode can read the current plan in v0.2.0. A Chrome check round-tripped project JSON between the local candidate and published v0.2.0. Export a JSON backup before restoring and leave browser storage intact. A local staging rollback uses the v0.2.0 archive with the isolated preview procedure above.
+
 The current checkpoint is [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated source `1bdec1c0063426228117ef756808c0505136a2cf`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50084904350) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085781185) published the archive to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
 
 | Release asset                         | SHA-256                                                            |

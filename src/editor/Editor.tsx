@@ -21,6 +21,14 @@ import { useProject } from "./useProject";
 import { ArchitecturePanels } from "./architectural/ArchitecturePanels";
 import { useArchitecture } from "./architectural/useArchitecture";
 import { WallOperations } from "./architectural/WallOperations";
+import { Preview } from "./preview/Preview";
+
+const workspaceViews = [
+  ["plan", "2D plan"],
+  ["preview", "3D preview"],
+  ["split", "Split view"],
+] as const;
+type WorkspaceView = (typeof workspaceViews)[number][0];
 
 const displayUnits = {
   metric: { unit: "mm", label: "Metric (mm)", factor: 1, decimals: 2 },
@@ -39,6 +47,8 @@ function firstFloor(project: ProjectDocument): Floor {
 }
 
 export function Editor({ version }: { version: string }) {
+  const [view, setView] = useState<WorkspaceView>("plan");
+  const viewButtons = useRef<HTMLDivElement>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [draft, setDraft] = useState<PlanPoint | null>(null);
   const [session, setSession] = useState(0);
@@ -61,7 +71,11 @@ export function Editor({ version }: { version: string }) {
   const model = useProject(version, resetView);
   const { project, past, future } = model.history;
   const floor = firstFloor(project);
-  const segments = useMemo(() => wallSegments(floor), [floor]);
+  const { nodes, walls } = floor;
+  const segments = useMemo(
+    () => wallSegments({ nodes, walls }),
+    [nodes, walls],
+  );
   const active = segments.find((segment) => segment.wall.id === selected);
   const { factor, unit, decimals } = displayUnits[project.displayUnits];
   const formatLength = (value: number) =>
@@ -332,192 +346,245 @@ export function Editor({ version }: { version: string }) {
           className="drawing-panel"
           aria-label="Drawing tools and canvas"
         >
-          <div className="tool-strip">
-            <div role="group" aria-label="Drawing tools">
-              <button
-                type="button"
-                aria-pressed={tool === "select"}
-                onClick={() => chooseTool("select")}
-              >
-                Select
-              </button>
-              <button
-                type="button"
-                aria-pressed={tool === "wall"}
-                onClick={() => chooseTool("wall")}
-              >
-                Draw wall
-              </button>
-              <button
-                type="button"
-                aria-pressed={tool === "pan"}
-                onClick={() => chooseTool("pan")}
-              >
-                Pan
-              </button>
-            </div>
-            <div role="group" aria-label="Edit history">
-              <button
-                type="button"
-                onClick={() => step("undo")}
-                disabled={disabled || !past.length}
-              >
-                Undo
-              </button>
-              <button
-                type="button"
-                onClick={() => step("redo")}
-                disabled={disabled || !future.length}
-              >
-                Redo
-              </button>
-            </div>
-          </div>
-
           <div
-            className="tool-strip architectural-toolbar"
+            className="tool-strip workspace-views"
             role="group"
-            aria-label="Architectural tools"
+            aria-label="Workspace view"
+            ref={viewButtons}
           >
-            {(
-              [
-                ["door", "Door"],
-                ["window", "Window"],
-                ["dimension", "Dimension"],
-                ["reference-line", "Reference line"],
-                ["text", "Text"],
-                ["title", "Title"],
-              ] as const
-            ).map(([value, label]) => (
+            {workspaceViews.map(([mode, label]) => (
               <button
-                key={value}
+                key={mode}
                 type="button"
-                aria-pressed={tool === value}
-                onClick={() => chooseTool(value)}
-                disabled={disabled}
+                data-view={mode}
+                aria-pressed={view === mode}
+                onClick={() => setView(mode)}
               >
                 {label}
               </button>
             ))}
           </div>
-
-          <PlanCanvas
-            canvasRef={canvas}
-            camera={camera}
-            setCamera={setCamera}
-            segments={segments}
-            tool={tool}
-            grid={grid}
-            snap={snap}
-            gridMm={gridMm}
-            draft={draft}
-            selected={selected}
-            formatLength={formatLength}
-            pick={setSelected}
-            draw={draw}
-            move={move}
-            architecture={architecture.layers}
-          />
-
-          <div className="view-strip">
-            <div role="group" aria-label="View controls">
-              <button
-                type="button"
-                aria-label="Zoom out"
-                onClick={() => zoom(1 / 1.25)}
-              >
-                −
-              </button>
-              <span aria-label="Zoom level">
-                {Math.round((100 * camera.scale) / initialCamera.scale)}%
-              </span>
-              <button
-                type="button"
-                aria-label="Zoom in"
-                onClick={() => zoom(1.25)}
-              >
-                +
-              </button>
-              <button type="button" onClick={fit}>
-                Fit plan
-              </button>
-              <button type="button" onClick={() => setCamera(initialCamera)}>
-                Reset view
-              </button>
-            </div>
-            <div role="group" aria-label="Grid and snapping">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={grid}
-                  onChange={(event) => setGrid(event.currentTarget.checked)}
-                />{" "}
-                Grid
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={snap}
-                  onChange={(event) => setSnap(event.currentTarget.checked)}
-                />{" "}
-                Snap
-              </label>
-              <select
-                aria-label="Grid spacing"
-                value={gridMm}
-                onChange={(event) =>
-                  setGridMm(Number(event.currentTarget.value))
-                }
-              >
-                {[250, 500, 1000].map((value) => (
-                  <option key={value} value={value}>
-                    {formatLength(value)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
           <div
-            className="view-strip architecture-visibility"
-            role="group"
-            aria-label="Architectural layers"
+            className={view === "split" ? "workspace-views-split" : undefined}
+            onKeyDown={(event) => {
+              if (
+                event.key !== "Tab" ||
+                event.shiftKey ||
+                (event.target !== canvas.current &&
+                  !(event.target instanceof HTMLCanvasElement))
+              )
+                return;
+              event.preventDefault();
+              const target =
+                event.target === canvas.current ? "preview" : "plan";
+              setView(target);
+              viewButtons.current
+                ?.querySelector<HTMLButtonElement>(
+                  `button[data-view="${target}"]`,
+                )
+                ?.focus();
+            }}
           >
-            <label>
-              <input
-                type="checkbox"
-                checked={architecture.visibility.showRooms}
-                onChange={(event) =>
-                  architecture.visibility.setShowRooms(
-                    event.currentTarget.checked,
-                  )
-                }
-              />{" "}
-              Room labels
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={architecture.visibility.showAnnotations}
-                onChange={(event) =>
-                  architecture.visibility.setShowAnnotations(
-                    event.currentTarget.checked,
-                  )
-                }
-              />{" "}
-              Dimensions and notes
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={architecture.visibility.showReferences}
-                onChange={(event) =>
-                  architecture.visibility.setShowReferences(
-                    event.currentTarget.checked,
-                  )
-                }
-              />{" "}
-              Reference images
-            </label>
+            <div hidden={view === "preview"} className="plan-panel">
+              <div className="tool-strip">
+                <div role="group" aria-label="Drawing tools">
+                  <button
+                    type="button"
+                    aria-pressed={tool === "select"}
+                    onClick={() => chooseTool("select")}
+                  >
+                    Select
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={tool === "wall"}
+                    onClick={() => chooseTool("wall")}
+                  >
+                    Draw wall
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={tool === "pan"}
+                    onClick={() => chooseTool("pan")}
+                  >
+                    Pan
+                  </button>
+                </div>
+                <div role="group" aria-label="Edit history">
+                  <button
+                    type="button"
+                    onClick={() => step("undo")}
+                    disabled={disabled || !past.length}
+                  >
+                    Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step("redo")}
+                    disabled={disabled || !future.length}
+                  >
+                    Redo
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className="tool-strip architectural-toolbar"
+                role="group"
+                aria-label="Architectural tools"
+              >
+                {(
+                  [
+                    ["door", "Door"],
+                    ["window", "Window"],
+                    ["dimension", "Dimension"],
+                    ["reference-line", "Reference line"],
+                    ["text", "Text"],
+                    ["title", "Title"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={tool === value}
+                    onClick={() => chooseTool(value)}
+                    disabled={disabled}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <PlanCanvas
+                canvasRef={canvas}
+                camera={camera}
+                setCamera={setCamera}
+                segments={segments}
+                tool={tool}
+                grid={grid}
+                snap={snap}
+                gridMm={gridMm}
+                draft={draft}
+                selected={selected}
+                formatLength={formatLength}
+                pick={setSelected}
+                draw={draw}
+                move={move}
+                architecture={architecture.layers}
+              />
+
+              <div className="view-strip">
+                <div role="group" aria-label="View controls">
+                  <button
+                    type="button"
+                    aria-label="Zoom out"
+                    onClick={() => zoom(1 / 1.25)}
+                  >
+                    −
+                  </button>
+                  <span aria-label="Zoom level">
+                    {Math.round((100 * camera.scale) / initialCamera.scale)}%
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Zoom in"
+                    onClick={() => zoom(1.25)}
+                  >
+                    +
+                  </button>
+                  <button type="button" onClick={fit}>
+                    Fit plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCamera(initialCamera)}
+                  >
+                    Reset view
+                  </button>
+                </div>
+                <div role="group" aria-label="Grid and snapping">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={grid}
+                      onChange={(event) => setGrid(event.currentTarget.checked)}
+                    />{" "}
+                    Grid
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={snap}
+                      onChange={(event) => setSnap(event.currentTarget.checked)}
+                    />{" "}
+                    Snap
+                  </label>
+                  <select
+                    aria-label="Grid spacing"
+                    value={gridMm}
+                    onChange={(event) =>
+                      setGridMm(Number(event.currentTarget.value))
+                    }
+                  >
+                    {[250, 500, 1000].map((value) => (
+                      <option key={value} value={value}>
+                        {formatLength(value)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div
+                className="view-strip architecture-visibility"
+                role="group"
+                aria-label="Architectural layers"
+              >
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={architecture.visibility.showRooms}
+                    onChange={(event) =>
+                      architecture.visibility.setShowRooms(
+                        event.currentTarget.checked,
+                      )
+                    }
+                  />{" "}
+                  Room labels
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={architecture.visibility.showAnnotations}
+                    onChange={(event) =>
+                      architecture.visibility.setShowAnnotations(
+                        event.currentTarget.checked,
+                      )
+                    }
+                  />{" "}
+                  Dimensions and notes
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={architecture.visibility.showReferences}
+                    onChange={(event) =>
+                      architecture.visibility.setShowReferences(
+                        event.currentTarget.checked,
+                      )
+                    }
+                  />{" "}
+                  Reference images
+                </label>
+              </div>
+            </div>
+            {view !== "plan" && (
+              <Preview
+                key={session}
+                floor={floor}
+                segments={segments}
+                rooms={architecture.layers.rooms}
+              />
+            )}
           </div>
         </section>
 

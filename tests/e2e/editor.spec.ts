@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import release from "../../package.json" with { type: "json" };
 import { productionUrl, stagingUrl } from "./urls";
 
 async function ready(page: Page, url = stagingUrl) {
@@ -183,7 +184,7 @@ test("round-trips a downloaded project and preserves working data on invalid imp
   expect(download.suggestedFilename()).toBe("JSON-backup.json");
   const exported = JSON.parse(data.toString());
   expect(exported).toMatchObject({
-    applicationVersion: "0.2.0",
+    applicationVersion: release.version,
     schemaVersion: 2,
     name: "JSON backup",
   });

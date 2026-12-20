@@ -47,7 +47,9 @@ export function createProject(version: string): ProjectDocument {
   };
 }
 
-export function wallSegments(floor: Floor): WallSegment[] {
+export function wallSegments(
+  floor: Pick<Floor, "nodes" | "walls">,
+): WallSegment[] {
   const nodes = new Map(floor.nodes.map((node) => [node.id, node]));
   return floor.walls.flatMap((wall) => {
     const start = nodes.get(wall.startNodeId);
