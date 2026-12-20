@@ -1,31 +1,30 @@
 # Project status
 
-| Item                                            | State                                                                                                                                                                             |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current candidate                               | v0.3.0, Phase 3 — Basic 3D Visualization                                                                                                                                          |
-| Candidate branch                                | `feature/phase-3-basic-3d`, based on protected-main release closure `74b5a37`                                                                                                     |
-| Candidate verification                          | 48 Vitest and 65 Playwright cases passed. Production and staging-mode builds passed                                                                                               |
-| Manual acceptance                               | Accepted on 2026-12-20. [Acceptance record](#phase-3-manual-acceptance)                                                                                                           |
-| Latest released and production-verified version | [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated source `1bdec1c0063426228117ef756808c0505136a2cf`                                        |
-| Public sites                                    | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) both reported v0.2.0 and the tagged revision |
-| Project schema                                  | Version 2, with copy migration for version 1 imports and local saves                                                                                                              |
-| Rollback                                        | [Verified v0.2.0 archive and previous checkpoints](ROLLBACK.md#current-checkpoints)                                                                                               |
-| Next action                                     | Accept the local candidate, then follow the protected release workflow. Phase 4 requires Phase 3 release closure                                                                  |
+| Item            | State                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current version | [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0), published prerelease                                               |
+| Current phase   | Phase 3 — Basic 3D Visualization, release complete                                                                                                |
+| Release source  | Protected main, annotated tag at `f50d76203cae2bf689937eed78b3694c49ff1166`                                                                       |
+| Verification    | 48 Vitest and 65 Playwright cases passed locally. Hosted CI: 48 Vitest and 38 Playwright cases passed, with the Firefox 3D scene test skipped     |
+| Public sites    | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) serve v0.3.0 |
+| Project schema  | Version 2, with copy migration for version 1 imports and local saves                                                                              |
+| Rollback        | [Verified v0.3.0 archive and preceding v0.2.0 checkpoint](ROLLBACK.md#current-checkpoints)                                                        |
+| Next phase      | Phase 4 — Furniture and Interior Design. Authorized for implementation after release closure                                                      |
 
 ## Release milestone ledger — Phase 3, v0.3.0
 
-| Milestone                         | Status     | Evidence                                                                                                                                           |
-| --------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Implementation completed          | PASS       | Shared-model 3D preview, split view, wall solids and opening voids, room decks and ceilings, lighting, orbit controls, cutaways and WebGL fallback |
-| Automated testing completed       | BLOCKED    | Local frozen install, formatting, lint, types, 48 Vitest, 65 Playwright and both builds passed. The exact protected-main CI run awaits promotion   |
-| Manual acceptance completed       | PASS       | [User sign-off](#phase-3-manual-acceptance) for candidate baf3699                                                                                  |
-| Source code committed and pushed  | BLOCKED    | The candidate is local. Protected remote promotion awaits acceptance                                                                               |
-| GitHub Release published          | BLOCKED    | v0.3.0 publication awaits acceptance and exact-revision CI                                                                                         |
-| Production deployment completed   | BLOCKED    | Pages serves v0.2.0. v0.3.0 awaits the protected environment gate                                                                                  |
-| Production verification completed | NOT TESTED | v0.3.0 is a local staging candidate                                                                                                                |
-| Rollback checkpoint established   | BLOCKED    | v0.2.0 remains the verified rollback checkpoint. The durable v0.3.0 archive awaits publication                                                     |
+| Milestone                         | Status | Evidence                                                                                                                                                                                                                                                                           |
+| --------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | PASS   | Shared-model 3D preview, split view, wall solids and opening voids, room slabs and ceilings, lighting, orbit controls, cutaways and WebGL fallback                                                                                                                                 |
+| Automated testing completed       | PASS   | Local quality gates, both builds, 48 Vitest and 65 Playwright cases. [Exact main CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617713457): 48 Vitest and 38 Playwright cases passed, with the Firefox 3D scene test skipped. Both hosted static builds passed |
+| Manual acceptance completed       | PASS   | The user accepted candidate `baf3699` on 2026-12-20. [Acceptance record](https://github.com/omkarkonduskar/Floor-Plan-3D/blob/f50d76203cae2bf689937eed78b3694c49ff1166/PROJECT_STATUS.md#phase-3-manual-acceptance)                                                                |
+| Source code committed and pushed  | PASS   | Accepted tree promoted through [PR #9](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/9) and [PR #10](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/10) to the tagged revision above                                                                                  |
+| GitHub Release published          | PASS   | [v0.3.0 prerelease](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0) contains an annotated tag, Pages archive, Playwright report and SHA-256 manifest                                                                                                          |
+| Production deployment completed   | PASS   | [Pages run 50617885024](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617885024) succeeded with the recorded required owner approval. Deployment record `8703543821`. The same artifact serves both paths                                                         |
+| Production verification completed | PASS   | Both paths matched the release metadata and passed HTTP and Chrome 159.0.8154.112 checks. Production covered 3D preview, cutaway, openings and save/reload. Staging covered narrow layout and storage isolation.                                                                   |
+| Rollback checkpoint established   | PASS   | Both archives matched the published checksum manifest. Both extracted paths passed isolated Chrome rehearsal. [Checkpoint](ROLLBACK.md#current-checkpoints)                                                                                                                        |
 
-See [test results and known gaps](TESTING.md), [known limitations](KNOWN_ISSUES.md), the [user guide](USER_GUIDE.md) and the [rollback procedure](ROLLBACK.md).
+See [testing](TESTING.md), the [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md) and the [rollback procedure](ROLLBACK.md).
 
 ## Phase 3 manual acceptance
 

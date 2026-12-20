@@ -49,6 +49,4 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE with evidence or a reason 
 
 ## Current public baseline
 
-Phase 2 [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0) serves the [production root](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging path](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/), with distinct database namespaces. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085781185) published both paths from the same release archive. See the [project status](PROJECT_STATUS.md) and [rollback checkpoint](ROLLBACK.md#current-checkpoints).
-
-The v0.3.0 candidate is prepared in local `dist-staging/`. Follow [Phase 3 manual acceptance](TESTING.md#phase-3-manual-acceptance--v030) before any protected-main promotion or Pages dispatch.
+Phase 3 [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0) serves the [production root](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging path](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/), with distinct database namespaces. [Approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617885024) · [Project status](PROJECT_STATUS.md) · [Rollback checkpoint](ROLLBACK.md#current-checkpoints)
