@@ -10,6 +10,35 @@ pnpm check
 
 GitHub CI uses the official Playwright image pinned to the test package version. For Linux hosts outside that image, use `pnpm exec playwright install --with-deps`. Set `TEST_BRANDED_BROWSERS=1` to include locally installed Chrome and Edge. Run `pnpm test` for the domain and component suites. To run `pnpm test:e2e` separately, build production and staging first. Browser tests reserve ports 43173 and 43174. Open `playwright-report/index.html` for the local report.
 
+## Phase 4 local results — v0.4.0
+
+The 2026-12-20 Windows run passed formatting, ESLint, TypeScript, 51 Vitest cases, both static builds and 80 Playwright cases. Chromium, Firefox, WebKit, Chrome and Edge each passed 16 cases. All 65 inherited browser regressions passed. There were no failures or skips in the final run.
+
+The new tests cover drag-and-drop placement, 3D mesh selection and shared edits, material and lighting persistence, placement warning geometry, and migration from schema 2. The migration browser case saved to `current-v3` and confirmed that `current-v2` remained byte-for-byte unchanged. A separate isolated Chrome check uploaded a synthetic PNG texture, applied it, saved and reloaded, and opened the WebGL viewport without page errors.
+
+The frozen install succeeded. Staging output is in `dist-staging/` and production-mode output is in `dist/`. Vite reported the 599.69 kB minified lazy 3D chunk, 151.03 kB gzip. Hosted exact-revision CI and manual acceptance are pending.
+
+## Phase 4 manual acceptance — v0.4.0
+
+Use a clean browser profile or export an existing staging plan before replacing it. Run the following from the repository root, open [local staging](http://127.0.0.1:4174/staging/) and confirm **About** shows v0.4.0 and Phase 4.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build:staging
+pnpm preview --mode staging --base /staging/ --host 127.0.0.1 --port 4174 --strictPort --bypass-lock
+```
+
+| ID  | Actions                                                                                                                                                    | Expected result                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| M41 | Draw a closed 4000 × 3000 mm room and add a door. Filter Living room, favourite Sofa, and drag it into the 2D plan. Open Split view                        | The selected asset appears at the same location in 2D and 3D. Favourite and category filters show the intended assets                  |
+| M42 | In the 3D view select the sofa and change rotation and width in Placed furniture. Align and duplicate it, then undo and redo. Return to 2D to drag a piece | Both views update from the same edit. Editing, moving and duplicate operations follow history                                          |
+| M43 | Move a piece into the door, wall or another piece. Try elevating and repositioning it                                                                      | Warnings explain the overlap, doorway, boundary or floor elevation. The intentional operation remains editable                         |
+| M44 | Apply Brick to a wall face and Wood to a room floor. Upload a small local PNG as a furniture texture, vary repetition and rotation, then save              | The finish appears on its target in 3D, with floor colour also visible in the plan. Local textures persist after reload                |
+| M45 | Place a floor lamp. Switch lighting presets, change brightness and toggle Furniture lights, then save and reload                                           | Illumination changes. Reopening preserves furniture, finishes and lighting                                                             |
+| M46 | Import a known v0.3.0 schema 2 backup. Save and export the candidate, then open that backup again                                                          | The original backup remains unchanged. The candidate writes schema 3 and preserves the existing walls, openings, rooms and annotations |
+
+Record the candidate revision or build identity, URL, browsers, device and check results when signing off.
+
 ## Phase 3 local results — v0.3.0
 
 Run date 2026-12-17. Windows, Node 24.24.0, pnpm 11.25.0 and Playwright 1.66.0. The final `pnpm check` passed with 48 Vitest cases and 65 Playwright cases. All 55 inherited browser regressions passed. Chromium, Firefox, WebKit, Chrome and Edge each ran 13 browser cases, including a real WebGL scene and a separate forced WebGL 2 failure test. No cases were skipped.

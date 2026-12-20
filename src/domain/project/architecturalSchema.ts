@@ -81,7 +81,7 @@ const roomStyleSchema = z.strictObject({
 export const REFERENCE_URL_LIMIT = 1_500_000;
 export const REFERENCE_LIMIT = 4;
 export const REFERENCE_PIXEL_LIMIT = 1800;
-const referenceUrl = z
+export const referenceUrl = z
   .string()
   .max(REFERENCE_URL_LIMIT)
   .refine((value) => {

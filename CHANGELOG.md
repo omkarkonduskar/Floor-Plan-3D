@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Phase 4 furniture and interior design, staging candidate
+
+- Added a searchable furniture library with eight categories, thumbnails, favourites and recent items.
+- Added placement from either canvas, drag-and-drop, 2D repositioning, 3D selection and shared numeric furniture editing.
+- Added surface and furniture materials, embedded local textures, placement warnings and lighting presets with furniture lamps.
+- Added schema 3 with copy migration from schema 1 and 2, and a separate save slot that retains earlier records.
+
 ## 0.3.0 — Phase 3 basic 3D visualization, released 2026-12-20
 
 - Added 2D plan, 3D preview and split workspace views backed by the same project.

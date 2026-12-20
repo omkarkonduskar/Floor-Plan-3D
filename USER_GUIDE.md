@@ -1,4 +1,4 @@
-# Floor Plan 3D user guide — v0.3.0
+# Floor Plan 3D user guide — v0.4.0
 
 Open the workspace in a browser. **Guide** opens a quick reference. **About** shows the version. Press Tab and Enter on **Skip to workspace** to focus the editor.
 
@@ -35,9 +35,18 @@ Choose **Dimension** and click two points. Use **Dimension selected wall** to at
 3. In **Cutaway**, choose **Roof off** to hide ceilings, **Low walls** to also cut walls at 1.2 m, or **Full building** to show ceilings and full-height walls. Enclosed rooms have floor slabs and ceiling surfaces. Doors and windows appear as gaps through their host walls.
 4. Edit with the 2D tools and inspector in **Split view**. Wall geometry, room surfaces and openings update automatically, including after **Undo** and **Redo**. The preview needs WebGL 2. If it is unavailable, **2D plan** remains usable.
 
+## Furnish and decorate a room
+
+1. Open **Furniture library**. Filter by category or type part of an item name. The star adds an item to **Favourites**. **Recently used** returns to the last items you chose or dragged.
+2. Drag a tile onto either canvas, or choose its button and then click where it should go. On a focused canvas, Enter places an armed item at the centre of the view. **Snap** controls the 2D placement grid. **Snap furniture to walls** aligns new pieces near a wall. Escape cancels placement.
+3. Select furniture in either canvas or in **Placed furniture**. In 2D, drag a placed piece to move it. Adjust its position, dimensions, rotation, elevation or material in the inspector and choose **Apply furniture changes**. **Duplicate furniture**, **Delete furniture**, **Undo** and **Redo** work on the shared plan.
+4. Leave **Placement warnings** enabled to check wall intersections, furniture overlap, doorway clearance, room coverage and elevation. The warnings are advisory, so you can keep an intentional placement.
+5. Under **Materials and lighting**, choose a wall, wall face, room floor or room ceiling. Select a material, adjust its colour and surface values, and choose **Apply surface material**. Repetition and rotation affect textures. **Local texture** embeds a PNG, JPEG or WebP in your plan. Use the same material fields on a furniture piece.
+6. Choose **Daylight**, **Warm evening** or **Overcast** and adjust **Scene brightness**. **Furniture lights** turns placed lamps on or off. Use **Split view** to inspect the result while editing.
+
 ## Save, restore and exchange
 
-**Save locally** keeps one working project per build mode and browser origin. **Open saved** or reload restores it. **Export JSON** saves a portable backup including reference images. **Import JSON** validates project version and contents before replacing the open plan. Keep backups outside the browser. A schema 1 local save is opened as a copy, and Phase 2 saves to a separate key so the older application can still access its original save. JSON v2 files require a compatible editor and are limited to 12 MiB.
+**Save locally** keeps one working project per build mode and browser origin. **Open saved** or reload restores it. **Export JSON** saves a portable backup including texture and reference images. **Import JSON** validates the file before replacing the open plan. Phase 4 opens schema 1 and 2 as copies and saves to a new slot. Schema 3 exports require v0.4.0 or a compatible later editor and are limited to 12 MiB. Keep backups outside the browser.
 
 | Shortcut                             | Action                                                      |
 | ------------------------------------ | ----------------------------------------------------------- |
@@ -49,4 +58,4 @@ Choose **Dimension** and click two points. Use **Dimension selected wall** to at
 | Space + drag                         | Pan the focused canvas                                      |
 | Tab from a focused canvas            | Switch between 2D and 3D and focus the selected view button |
 
-Phase 3 previews the first floor. The preview uses generic materials and basic lighting. Door leaves, window glazing, 3D editing, stairs and furniture are outside Phase 3.
+Phase 4 shows the first floor. Bundled furniture is procedural. Door leaves, window glazing, custom 3D model import, stairs and multi-floor editing are outside this candidate.

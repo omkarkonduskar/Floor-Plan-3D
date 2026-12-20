@@ -1,6 +1,7 @@
 import {
   legacyProjectSchema,
   migrateLegacy,
+  previousProjectSchema,
   PROJECT_SCHEMA_VERSION,
   projectSchema,
 } from "./schema";
@@ -32,6 +33,7 @@ export function readProject(text: string): ProjectDocument {
     data !== null &&
     "schemaVersion" in data &&
     data.schemaVersion !== 1 &&
+    data.schemaVersion !== 2 &&
     data.schemaVersion !== PROJECT_SCHEMA_VERSION
   )
     throw new Error(
@@ -70,7 +72,12 @@ export function readProject(text: string): ProjectDocument {
     throw new Error("Legacy project JSON is larger than 2 MiB.");
   const parsed = legacy
     ? legacyProjectSchema.transform(migrateLegacy).safeParse(data)
-    : projectSchema.safeParse(data);
+    : typeof data === "object" &&
+        data !== null &&
+        "schemaVersion" in data &&
+        data.schemaVersion === 2
+      ? previousProjectSchema.safeParse(data)
+      : projectSchema.safeParse(data);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const location = issue?.path.join(".");

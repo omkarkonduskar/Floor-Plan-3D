@@ -125,6 +125,7 @@ export function previewWalls(
 }
 
 export interface RoomSurface {
+  roomKey: string;
   polygon: Polygon;
   floorY: number;
   slabDepth: number;
@@ -141,6 +142,7 @@ export function previewSurfaces(
   const styles = new Map(floor.roomStyles.map((style) => [style.key, style]));
   return rooms.flatMap((room) =>
     room.polygons.map((polygon) => ({
+      roomKey: room.key,
       polygon,
       floorY: floor.elevationMm / 1000,
       slabDepth: floor.slabThicknessMm / 1000,
