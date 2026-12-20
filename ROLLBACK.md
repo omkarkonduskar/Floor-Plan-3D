@@ -33,9 +33,18 @@ Before rolling back Phase 2 v0.2.0, export the current plan as schema 2 JSON and
 
 ## Current checkpoints
 
-For the Phase 3 staging candidate, v0.2.0 remains the production checkpoint below. Phase 3 uses the same schema 2 JSON and `current-v2` IndexedDB record as Phase 2, with no database migration. A rollback on the same origin and build mode can read the current plan in v0.2.0. A Chrome check round-tripped project JSON between the local candidate and published v0.2.0. Export a JSON backup before restoring and leave browser storage intact. A local staging rollback uses the v0.2.0 archive with the isolated preview procedure above.
+The current checkpoint is [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0), annotated source `f50d76203cae2bf689937eed78b3694c49ff1166`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617713457) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617885024) deployed the archived site to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
 
-The current checkpoint is [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated source `1bdec1c0063426228117ef756808c0505136a2cf`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50084904350) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085781185) published the archive to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
+| Release asset                         | SHA-256                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `floor-plan-3d-v0.3.0-pages.tar`      | `6a45e95f4498000787a95c627e8bdde11b934c5ccff71d67dd3b4fe429b3de61` |
+| `floor-plan-3d-v0.3.0-playwright.tar` | `c95aef0bfa916b8053cb08942cbb0ffedbfe0b9a2a5240c7d2cdcdbfdfe7a207` |
+
+Both downloaded archives matched the published SHA-256 manifest. The extracted root and staging sites passed an isolated Chrome rehearsal. Schema 2 and the `current-v2` storage key are shared with v0.2.0. Preserve browser storage and export JSON before changing application versions.
+
+For a Phase 3 rollback, v0.2.0 is the previous verified release. Phase 3 uses the same schema 2 JSON and `current-v2` IndexedDB record as Phase 2, with no database migration. A rollback on the same origin and build mode can read the current plan in v0.2.0. A Chrome check round-tripped project JSON between the local candidate and published v0.2.0. Export a JSON backup before restoring and leave browser storage intact. A local staging rollback uses the v0.2.0 archive with the isolated preview procedure above.
+
+The preceding Phase 2 checkpoint is [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated source `1bdec1c0063426228117ef756808c0505136a2cf`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50084904350) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50085781185) published the archive to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
 
 | Release asset                         | SHA-256                                                            |
 | ------------------------------------- | ------------------------------------------------------------------ |

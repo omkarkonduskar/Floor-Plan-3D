@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — Phase 3 basic 3D visualization, staging candidate
+## 0.3.0 — Phase 3 basic 3D visualization, released 2026-12-20
 
 - Added 2D plan, 3D preview and split workspace views backed by the same project.
 - Added walls with through-wall door and window voids, room floor slabs, ceiling surfaces and basic lighting.
