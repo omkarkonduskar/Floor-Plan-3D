@@ -5,7 +5,7 @@
 | Current candidate                               | v0.3.0, Phase 3 — Basic 3D Visualization                                                                                                                                          |
 | Candidate branch                                | `feature/phase-3-basic-3d`, based on protected-main release closure `74b5a37`                                                                                                     |
 | Candidate verification                          | 48 Vitest and 65 Playwright cases passed. Production and staging-mode builds passed                                                                                               |
-| Manual acceptance                               | Pending for local candidate. [Acceptance steps](TESTING.md#phase-3-manual-acceptance--v030)                                                                                       |
+| Manual acceptance                               | Accepted on 2026-12-20. [Acceptance record](#phase-3-manual-acceptance)                                                                                                           |
 | Latest released and production-verified version | [v0.2.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.2.0), annotated source `1bdec1c0063426228117ef756808c0505136a2cf`                                        |
 | Public sites                                    | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) both reported v0.2.0 and the tagged revision |
 | Project schema                                  | Version 2, with copy migration for version 1 imports and local saves                                                                                                              |
@@ -18,7 +18,7 @@
 | --------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Implementation completed          | PASS       | Shared-model 3D preview, split view, wall solids and opening voids, room decks and ceilings, lighting, orbit controls, cutaways and WebGL fallback |
 | Automated testing completed       | BLOCKED    | Local frozen install, formatting, lint, types, 48 Vitest, 65 Playwright and both builds passed. The exact protected-main CI run awaits promotion   |
-| Manual acceptance completed       | NOT TESTED | Awaiting user sign-off on v0.3.0. Local build in `dist-staging/`. Staging entry `assets/index-jrrs3-G0.js`, 3D chunk `assets/scene-BEFmDP64.js`    |
+| Manual acceptance completed       | PASS       | [User sign-off](#phase-3-manual-acceptance) for candidate baf3699                                                                                  |
 | Source code committed and pushed  | BLOCKED    | The candidate is local. Protected remote promotion awaits acceptance                                                                               |
 | GitHub Release published          | BLOCKED    | v0.3.0 publication awaits acceptance and exact-revision CI                                                                                         |
 | Production deployment completed   | BLOCKED    | Pages serves v0.2.0. v0.3.0 awaits the protected environment gate                                                                                  |
@@ -26,6 +26,10 @@
 | Rollback checkpoint established   | BLOCKED    | v0.2.0 remains the verified rollback checkpoint. The durable v0.3.0 archive awaits publication                                                     |
 
 See [test results and known gaps](TESTING.md), [known limitations](KNOWN_ISSUES.md), the [user guide](USER_GUIDE.md) and the [rollback procedure](ROLLBACK.md).
+
+## Phase 3 manual acceptance
+
+On 2026-12-20 the user reported manually verifying and accepting v0.3.0 and authorized publication and production deployment. The accepted candidate is `baf369903504d10392dd965b08fbbdd99fa2ee8b`. The sign-off did not specify a browser, URL or exceptions.
 
 ## Release milestone ledger — Phase 2, v0.2.0
 
