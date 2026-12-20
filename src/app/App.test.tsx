@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { version } from "../../package.json";
 import { App } from "./App";
 
 vi.mock("../data/projectStorage", () => ({
@@ -18,7 +19,7 @@ it("exposes a workspace landmark, skip link and build version", async () => {
       .getByRole("link", { name: "Skip to workspace" })
       .getAttribute("href"),
   ).toBe("#workspace");
-  expect(screen.getByText("v0.2.0")).toBeTruthy();
+  expect(screen.getByText(`v${version}`)).toBeTruthy();
   expect(await screen.findByText("Ready to edit")).toBeTruthy();
 });
 

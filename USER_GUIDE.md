@@ -1,4 +1,4 @@
-# Floor Plan 3D user guide — v0.2.0
+# Floor Plan 3D user guide — v0.3.0
 
 Open the workspace in a browser. **Guide** opens a quick reference. **About** shows the version. Press Tab and Enter on **Skip to workspace** to focus the editor.
 
@@ -18,7 +18,7 @@ Choose **Door** or **Window** and click the host wall at the desired location. Y
 
 ## Rooms and dimensions
 
-When walls enclose a space, the canvas displays a room label and usable area. Open its entry in **Rooms** to see the perimeter and edit its name, colour, category, label location and material metadata. Material names and ceiling heights are stored for later rendering. Keep the same enclosing source walls to preserve room properties through dimensional edits.
+When walls enclose a space, the canvas displays a room label and usable area. Open its entry in **Rooms** to see the perimeter and edit its name, colour, category, label location and material metadata. Ceiling height controls the 3D ceiling elevation. Keep the same enclosing source walls to preserve room properties through dimensional edits.
 
 Choose **Dimension** and click two points. Use **Dimension selected wall** to attach a measurement that follows a wall as it changes. Change the signed offset to put a measurement on either side. **Reference line** also takes two points. **Text** and **Title** each place a mark with one click. Select any annotation in the sidebar to edit its text or formatting, hide it or delete it. Room labels, annotations and reference images can also be toggled as layers below the canvas.
 
@@ -28,17 +28,25 @@ Choose **Dimension** and click two points. Use **Dimension selected wall** to at
 2. Select the image to set its position, width, rotation, opacity, visibility or lock. Unlock and show it before calibration.
 3. Choose **Calibrate image**. Click the two ends of a distance you know in the image, then enter the real **Known distance** in the selected units and choose **Apply calibration**. The first point stays fixed. Draw walls over the scaled image while it is visible.
 
+## Inspect the plan in 3D
+
+1. Choose **3D preview** to inspect the building, or **Split view** to see the plan and preview together. Narrow screens stack the two views. **2D plan** returns to drawing. The view changes preserve the open plan and its edit history.
+2. Drag to orbit, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger to orbit, or use two fingers to pan and pinch to zoom. **Fit building** frames the current plan. **Top view** looks down from above. **Orbit left**, **Orbit right**, **Zoom 3D in** and **Zoom 3D out** also work from the keyboard.
+3. In **Cutaway**, choose **Roof off** to hide ceilings, **Low walls** to also cut walls at 1.2 m, or **Full building** to show ceilings and full-height walls. Enclosed rooms have floor slabs and ceiling surfaces. Doors and windows appear as gaps through their host walls.
+4. Edit with the 2D tools and inspector in **Split view**. Wall geometry, room surfaces and openings update automatically, including after **Undo** and **Redo**. The preview needs WebGL 2. If it is unavailable, **2D plan** remains usable.
+
 ## Save, restore and exchange
 
 **Save locally** keeps one working project per build mode and browser origin. **Open saved** or reload restores it. **Export JSON** saves a portable backup including reference images. **Import JSON** validates project version and contents before replacing the open plan. Keep backups outside the browser. A schema 1 local save is opened as a copy, and Phase 2 saves to a separate key so the older application can still access its original save. JSON v2 files require a compatible editor and are limited to 12 MiB.
 
-| Shortcut                             | Action                                     |
-| ------------------------------------ | ------------------------------------------ |
-| Ctrl/Cmd + S                         | Save locally                               |
-| Ctrl/Cmd + Z                         | Undo                                       |
-| Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y | Redo                                       |
-| Delete                               | Delete the selected wall                   |
-| Escape                               | Finish a wall chain or clear picked points |
-| Space + drag                         | Pan the focused canvas                     |
+| Shortcut                             | Action                                                      |
+| ------------------------------------ | ----------------------------------------------------------- |
+| Ctrl/Cmd + S                         | Save locally                                                |
+| Ctrl/Cmd + Z                         | Undo                                                        |
+| Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y | Redo                                                        |
+| Delete                               | Delete the selected wall                                    |
+| Escape                               | Finish a wall chain or clear picked points                  |
+| Space + drag                         | Pan the focused canvas                                      |
+| Tab from a focused canvas            | Switch between 2D and 3D and focus the selected view button |
 
-Phase 2 edits the first floor. 3D openings, reference cropping, stairs and offline installation remain outside this candidate.
+Phase 3 previews the first floor. The preview uses generic materials and basic lighting. Door leaves, window glazing, 3D editing, stairs and furniture are outside Phase 3.

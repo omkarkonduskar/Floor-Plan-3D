@@ -1,4 +1,4 @@
-# Known limitations in v0.2.0
+# Known limitations in v0.3.0
 
 - GitHub Actions emits runner warnings for actions that still declare Node.js 20. The runner executed those actions on Node.js 24. Track their upgrades before GitHub removes compatibility.
 - Each build mode keeps one locally saved plan per browser origin. Manual JSON backups cover additional plans. Browser site-data deletion removes the local save slot.
@@ -6,7 +6,8 @@
 - Editing operates on the first floor. Other validated floors are preserved on save and export. Automatically derived intersection edges do not split editable source walls. Use Split wall and Join walls to change editing granularity. Consolidate coincident source walls before adding openings so each opening has the intended host.
 - Room preferences persist while the same source walls enclose the room. A topology change that replaces a boundary wall or splits a room can create a new identity. Dense or numerically degenerate arrangements can exceed the room calculation limit. Room boundaries use square-ended wall strips, so unusual angled joins can differ from a CAD miter.
 - Reference imports are flattened to a single raster frame. Cropping and direct pointer dragging of images are unavailable; use numeric position, width and rotation controls.
-- Door/window gaps and symbols are 2D. 3D openings are a later phase. Material names and ceiling height are stored as metadata for later rendering. [Roadmap](ROADMAP.md)
+- The preview needs WebGL 2 and shows the first floor. Door and window voids use the saved dimensions. Door leaves, glazing, material appearance and 3D object editing are outside Phase 3. Coincident wall faces or unusual intersections can show seams. The top view uses a perspective camera. [Roadmap](ROADMAP.md)
+- Vite warns that the lazy-loaded 3D chunk exceeds 500 kB minified. The 2D entry does not fetch that chunk until the user opens the preview. Performance on low-power GPUs and physical touch devices awaits testing.
 - Touch drawing and keyboard numeric entry share the same controls. Pinch zoom, screen-reader testing and dedicated tablet acceptance are pending.
 - The initial pnpm install recorded a version-specific minimum-release-age exception for Vite 8.4.4. The version remains locked. Revisit the exception after the age window.
 

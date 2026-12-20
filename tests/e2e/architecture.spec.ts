@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import release from "../../package.json" with { type: "json" };
 import { stagingUrl } from "./urls";
 
 async function open(page: Page) {
@@ -142,7 +143,7 @@ test("imports, calibrates, locks and restores a reference image", async ({
   ).toBeVisible();
 });
 
-test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a Phase 2 save", async ({
+test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a schema 2 save", async ({
   page,
 }) => {
   await open(page);
@@ -232,6 +233,6 @@ test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a Phas
   expect(JSON.parse(copies[1] ?? "")).toMatchObject({
     name: "Legacy plan",
     schemaVersion: 2,
-    applicationVersion: "0.2.0",
+    applicationVersion: release.version,
   });
 });

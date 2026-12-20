@@ -6,4 +6,6 @@ Direct development dependencies are recorded in `package.json` and transitive ve
 
 Room clipping bundles polygon-clipping 0.15.7 and splaytree 3.2.4 (MIT), plus robust-predicates 3.0.3 (Unlicense). Their notices are included with the static build. [Polygon-clipping](https://github.com/mfogel/polygon-clipping) · [splaytree](https://github.com/w8r/splay-tree) · [robust-predicates](https://github.com/mourner/robust-predicates)
 
+The 3D preview bundles Three.js 0.187.0 and its OrbitControls under the MIT licence, with a notice in both build outputs. [Three.js](https://github.com/mrdoob/three.js)
+
 The shell uses system fonts and original CSS shapes. It distributes no third-party images, icons, textures, models, fonts or example projects.
