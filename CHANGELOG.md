@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Phase 4 furniture and interior design, staging candidate
+## 0.4.0 — Phase 4 furniture and interior design, released 2026-12-23
 
 - Added a searchable furniture library with eight categories, thumbnails, favourites and recent items.
 - Added placement from either canvas, drag-and-drop, 2D repositioning, 3D selection and shared numeric furniture editing.
