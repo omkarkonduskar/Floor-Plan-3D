@@ -45,7 +45,7 @@ export function App() {
 
       <dialog ref={about} aria-labelledby="about-title">
         <h2 id="about-title">About Floor Plan 3D</h2>
-        <p>Version {version} · Phase 3</p>
+        <p>Version {version} · Phase 4</p>
         <p>
           Floor Plan 3D is a local-first floor plan editor in development,
           licensed under MIT.
@@ -91,6 +91,12 @@ export function App() {
           scroll to zoom. Use Fit building or Top view to reframe. Cutaway can
           hide ceilings or lower walls to reveal the interior. Edit the 2D plan
           or inspector to update the preview.
+        </p>
+        <h3>Furnish and decorate</h3>
+        <p>
+          Search the Furniture library, then click a piece and place it in
+          either view, or drag it onto a canvas. Edit the piece in Placed
+          furniture. Use Materials and lighting to change surfaces and lighting.
         </p>
         <h3>Save and share</h3>
         <p>

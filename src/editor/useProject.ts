@@ -47,7 +47,9 @@ export function useProject(version: string, resetView: () => void) {
         setClean(project);
         setMessage(
           raw.expected === null
-            ? "Opened a copy of your Phase 1 save."
+            ? raw.source === "current-v2"
+              ? "Opened a copy of your schema 2 save."
+              : "Opened a copy of your Phase 1 save."
             : "Opened your local save.",
         );
         resetView();

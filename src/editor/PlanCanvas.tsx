@@ -14,6 +14,8 @@ import {
 } from "./architectural/ArchitecturalLayers";
 import type { Floor } from "../domain/project/walls";
 import type { Room } from "../domain/geometry/rooms";
+import type { useInterior } from "./Interior";
+import type { Furnishing } from "../domain/project/interior";
 
 export type Tool =
   | "select"
@@ -29,6 +31,7 @@ export type Tool =
 
 type Drag =
   | { kind: "pan"; pointer: number; screen: PlanPoint; camera: Camera }
+  | { kind: "furniture"; pointer: number; screen: PlanPoint; item: Furnishing }
   | {
       kind: "wall" | "start" | "end";
       pointer: number;
@@ -51,6 +54,7 @@ interface Props {
   pick: (id: string | null) => void;
   draw: (point: PlanPoint) => void;
   move: (segment: WallSegment, start: PlanPoint, end: PlanPoint) => void;
+  interior: ReturnType<typeof useInterior>;
   architecture: {
     floor: Floor;
     rooms: Room[];
@@ -89,6 +93,7 @@ export function PlanCanvas({
   draw,
   move,
   architecture,
+  interior,
 }: Props) {
   const gridId = useId();
   const wallMask = useId();
@@ -102,6 +107,11 @@ export function PlanCanvas({
     segment: WallSegment;
     start: PlanPoint;
     end: PlanPoint;
+  } | null>(null);
+  const [furniturePreview, setFurniturePreview] = useState<{
+    id: string;
+    x: number;
+    y: number;
   } | null>(null);
 
   useEffect(() => {
@@ -134,7 +144,7 @@ export function PlanCanvas({
   }
 
   function previewMove(
-    active: Exclude<Drag, { kind: "pan" }>,
+    active: Extract<Drag, { segment: WallSegment }>,
     screen: PlanPoint,
   ) {
     const { segment, kind } = active;
@@ -180,6 +190,9 @@ export function PlanCanvas({
     if (tool === "pan" || event.button === 1 || space.current) {
       event.preventDefault();
       drag.current = { kind: "pan", pointer: event.pointerId, screen, camera };
+    } else if (interior.pending) {
+      interior.place(interior.pending, screenToPlan(screen, camera));
+      return;
     } else if (tool === "wall") {
       const resolved = snapAt(screenToPlan(screen, camera));
       setHover(resolved);
@@ -187,6 +200,28 @@ export function PlanCanvas({
       return;
     } else {
       const target = event.target;
+      const furniture =
+        target instanceof Element
+          ? target.closest("[data-furniture]")?.getAttribute("data-furniture")
+          : null;
+      if (furniture && tool === "select") {
+        const item = architecture.floor.furniture.find(
+          (item) => item.id === furniture,
+        );
+        if (item) {
+          drag.current = {
+            kind: "furniture",
+            pointer: event.pointerId,
+            screen,
+            item,
+          };
+          svg.setPointerCapture(event.pointerId);
+        }
+        interior.select(furniture);
+        pick(null);
+        return;
+      }
+      if (tool === "select") interior.cancel();
       const hit =
         target instanceof Element ? target.closest("[data-wall]") : null;
       const id = hit?.getAttribute("data-wall");
@@ -234,6 +269,9 @@ export function PlanCanvas({
         x: active.camera.x + screen.x - active.screen.x,
         y: active.camera.y + screen.y - active.screen.y,
       });
+    } else if (active?.kind === "furniture") {
+      const point = positionFurniture(active, screen);
+      setFurniturePreview({ id: active.item.id, ...point });
     } else if (active && distance(screen, active.screen) >= 3) {
       setPreview({ segment: active.segment, ...previewMove(active, screen) });
     } else if (active) {
@@ -247,6 +285,17 @@ export function PlanCanvas({
     if (drag.current?.pointer !== pointer) return;
     drag.current = null;
     setPreview(null);
+    setFurniturePreview(null);
+  }
+
+  function positionFurniture(
+    active: Extract<Drag, { kind: "furniture" }>,
+    screen: PlanPoint,
+  ) {
+    return {
+      x: active.item.x + (screen.x - active.screen.x) / camera.scale,
+      y: active.item.y + (screen.y - active.screen.y) / camera.scale,
+    };
   }
 
   function up(event: PointerEvent<SVGSVGElement>) {
@@ -260,6 +309,10 @@ export function PlanCanvas({
       event.clientY,
     );
     if (distance(screen, active.screen) < 3) return;
+    if (active.kind === "furniture") {
+      interior.move(active.item, positionFurniture(active, screen));
+      return;
+    }
     const { start, end } = previewMove(active, screen);
     if (
       !samePoint(start, active.segment.start) ||
@@ -292,7 +345,29 @@ export function PlanCanvas({
     gridPixels < 12 ? gridPixels * Math.ceil(12 / gridPixels) : gridPixels;
 
   return (
-    <div className="canvas-frame" data-tool={tool}>
+    <div
+      className="canvas-frame"
+      data-tool={tool}
+      onDragOver={(event) => {
+        if (interior.acceptsDrag(event.dataTransfer)) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        }
+      }}
+      onDrop={(event) => {
+        const asset = interior.dragAsset(event.dataTransfer);
+        if (!asset || !canvasRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        interior.place(
+          asset,
+          screenToPlan(
+            localPoint(canvasRef.current, event.clientX, event.clientY),
+            camera,
+          ),
+        );
+      }}
+    >
       <svg
         ref={canvasRef}
         className="plan-canvas"
@@ -306,7 +381,15 @@ export function PlanCanvas({
         onLostPointerCapture={(event) => clearPointer(event.pointerId)}
         onPointerLeave={() => setHover(null)}
         onKeyDown={(event) => {
-          if (event.code === "Space") {
+          if (event.key === "Enter" && interior.pending) {
+            event.preventDefault();
+            const { width, height } =
+              event.currentTarget.getBoundingClientRect();
+            interior.place(
+              interior.pending,
+              screenToPlan({ x: width / 2, y: height / 2 }, camera),
+            );
+          } else if (event.code === "Space") {
             event.preventDefault();
             space.current = true;
           } else if (event.key === "Escape" && drag.current) {
@@ -418,6 +501,34 @@ export function PlanCanvas({
             );
           })}
           <ArchitecturalOverlay {...layers} />
+          {architecture.floor.furniture.map((item) => (
+            <g
+              key={item.id}
+              data-furniture={item.id}
+              transform={`translate(${furniturePreview?.id === item.id ? furniturePreview.x : item.x} ${furniturePreview?.id === item.id ? furniturePreview.y : item.y}) rotate(${item.angle})`}
+            >
+              <rect
+                x={-item.width / 2}
+                y={-item.depth / 2}
+                width={item.width}
+                height={item.depth}
+                fill={item.finish.color}
+                fillOpacity={item.finish.opacity * 0.8}
+                stroke={
+                  item.id === interior.selected?.id ? "#10584b" : "#503e30"
+                }
+                strokeWidth={
+                  (item.id === interior.selected?.id ? 3 : 1.3) / camera.scale
+                }
+              />
+              <path
+                d={`M ${-item.width * 0.3} ${item.depth * 0.3} H ${item.width * 0.3}`}
+                stroke="#503e30"
+                strokeWidth={1.2 / camera.scale}
+                pointerEvents="none"
+              />
+            </g>
+          ))}
           {segments
             .filter((segment) => segment.wall.id === selected)
             .flatMap((segment) =>

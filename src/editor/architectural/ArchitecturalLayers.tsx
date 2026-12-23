@@ -35,6 +35,9 @@ export function ArchitecturalUnderlay({
   showReferences,
 }: Pick<Layers, "floor" | "rooms" | "showRooms" | "showReferences">) {
   const styles = new Map(floor.roomStyles.map((style) => [style.key, style]));
+  const finishes = new Map(
+    floor.finishes.map(({ target, finish }) => [target, finish]),
+  );
   return (
     <>
       {showReferences &&
@@ -67,7 +70,11 @@ export function ArchitecturalUnderlay({
                 ),
               )
               .join(" ")}
-            fill={styles.get(room.key)?.color ?? "#86c8b3"}
+            fill={
+              finishes.get("floor/" + room.key)?.color ??
+              styles.get(room.key)?.color ??
+              "#86c8b3"
+            }
             fillOpacity={0.3}
             fillRule="evenodd"
             pointerEvents="none"

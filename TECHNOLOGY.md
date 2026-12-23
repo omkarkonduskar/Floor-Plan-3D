@@ -19,3 +19,5 @@ Primary references are the [Vite guide](https://vite.dev/guide/), [static hostin
 Phase 2 adds pinned polygon-clipping 0.15.7 for polygon difference, including concave outlines and nested voids. TypeScript still owns the source-wall junction graph and face traversal. Clipping runs locally, and the previous SVG, React and IndexedDB decisions remain in use. [Polygon-clipping upstream](https://github.com/mfogel/polygon-clipping)
 
 Phase 3 uses Three.js 0.187.0 and its bundled OrbitControls. The small preview uses an imperative scene adapter with React managing the DOM and lifecycle. This keeps camera events, on-demand drawing and resource disposal in one place. The engine uses WebGL 2 and is loaded on the first 3D view request. [Three.js upstream](https://github.com/mrdoob/three.js)
+
+Phase 4 reuses Three.js, Zod and polygon-clipping. Procedural box and cylinder assemblies supply the catalog without model downloads. PBR materials and small generated texture patterns use Three.js and Canvas. PNG, JPEG and WebP uploads share the existing signature-checked raster pipeline and are stored in the project.

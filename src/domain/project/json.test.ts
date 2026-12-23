@@ -41,7 +41,7 @@ it.each(["metric", "imperial", "metres", "feet"] as const)(
 
 it.each([
   ["{", "valid JSON"],
-  ['{"schemaVersion":3}', "schema version is unsupported"],
+  ['{"schemaVersion":4}', "schema version is unsupported"],
   ['{"schemaVersion":1,"name":"No geometry"}', "Invalid project"],
   [" ".repeat(PROJECT_FILE_LIMIT + 1), "larger than 12 MiB"],
 ])("rejects untrusted JSON with a useful error (%#)", (text, message) => {

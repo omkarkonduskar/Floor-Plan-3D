@@ -27,6 +27,8 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone le
 
 ## Data safety
 
+The v0.4.0 candidate writes schema 3 to `current-v3`. v0.3.0 reads its original `current-v2` on the same origin and build mode. Preserve both slots and export a schema 3 backup before rolling back. v0.3.0 cannot read the newer export. Reopen it with v0.4.0 or a compatible editor to recover furniture and other edits made after migration.
+
 Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
 
 Before rolling back Phase 2 v0.2.0, export the current plan as schema 2 JSON and retain it. v0.1.0 reads its existing `current` record. Phase 2 writes `current-v2` in the same build-mode database and leaves `current` intact. A schema 2 export cannot be imported into v0.1.0. Returning to v0.2.0 exposes the newer saved copy again. To rehearse, download the [v0.1.0 archive](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.1.0), verify the published checksum and follow the isolated preview steps above.

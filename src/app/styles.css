@@ -580,3 +580,46 @@ dialog::backdrop {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.asset-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+.asset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem;
+}
+.asset-row button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: left;
+}
+.asset-row svg {
+  flex-shrink: 0;
+}
+.interior-form {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.interior-form input,
+.interior-form select {
+  max-width: 100%;
+}
+.placement-warnings {
+  padding-inline-start: 1.15rem;
+  color: #75401a;
+}
+
+.asset-row svg {
+  pointer-events: none;
+}
+.furniture-jump {
+  align-self: center;
+  color: #205a50;
+  padding: 0.25rem;
+}
