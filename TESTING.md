@@ -16,7 +16,7 @@ The 2026-12-20 Windows run passed formatting, ESLint, TypeScript, 51 Vitest case
 
 The new tests cover drag-and-drop placement, 3D mesh selection and shared edits, material and lighting persistence, placement warning geometry, and migration from schema 2. The migration browser case saved to `current-v3` and confirmed that `current-v2` remained byte-for-byte unchanged. A separate isolated Chrome check uploaded a synthetic PNG texture, applied it, saved and reloaded, and opened the WebGL viewport without page errors.
 
-The frozen install succeeded. Staging output is in `dist-staging/` and production-mode output is in `dist/`. Vite reported the 599.69 kB minified lazy 3D chunk, 151.03 kB gzip. Hosted exact-revision CI and manual acceptance are pending.
+The frozen install succeeded. Staging output is in `dist-staging/` and production-mode output is in `dist/`. Vite reported the 599.69 kB minified lazy 3D chunk, 151.03 kB gzip. The v0.4.0 candidate passed owner acceptance. [Exact main CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370235785): 51 Vitest and 46 Playwright tests passed. Hosted Firefox skipped two WebGL 2 scene cases that passed locally. Both public paths passed HTTP and independent Chrome verification after the [approved deployment](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370873452).
 
 ## Phase 4 manual acceptance — v0.4.0
 

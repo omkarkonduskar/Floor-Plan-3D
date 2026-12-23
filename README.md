@@ -1,6 +1,6 @@
 # Floor Plan 3D
 
-Floor Plan 3D is a browser-based, local-first floor plan editor. The v0.4.0 candidate adds furniture, materials and lighting to the synchronized 2D and 3D workspace.
+Floor Plan 3D is a browser-based, local-first floor plan editor. v0.4.0 adds furniture, materials and lighting to the synchronized 2D and 3D workspace.
 
 ## Run locally
 

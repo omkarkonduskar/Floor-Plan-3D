@@ -27,7 +27,7 @@ Use PASS, FAIL, BLOCKED, NOT TESTED or NOT APPLICABLE in the active milestone le
 
 ## Data safety
 
-The v0.4.0 candidate writes schema 3 to `current-v3`. v0.3.0 reads its original `current-v2` on the same origin and build mode. Preserve both slots and export a schema 3 backup before rolling back. v0.3.0 cannot read the newer export. Reopen it with v0.4.0 or a compatible editor to recover furniture and other edits made after migration.
+v0.4.0 writes schema 3 to `current-v3`. v0.3.0 reads its original `current-v2` on the same origin and build mode. Preserve both slots and export a schema 3 backup before rolling back. v0.3.0 cannot read the newer export. Reopen it with v0.4.0 or a compatible editor to recover furniture and other edits made after migration.
 
 Leave browser data intact during an application rollback. Check project schema, IndexedDB versions, and service-worker and cache compatibility independently. Preserve project exports and pre-migration backups. Return to a compatible app or use a proven recovery path for newer schemas. Preserve original data when a downgrade is unavailable.
 
@@ -35,7 +35,16 @@ Before rolling back Phase 2 v0.2.0, export the current plan as schema 2 JSON and
 
 ## Current checkpoints
 
-The current checkpoint is [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0), annotated source `f50d76203cae2bf689937eed78b3694c49ff1166`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617713457) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617885024) deployed the archived site to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
+The current checkpoint is [v0.4.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.4.0), annotated source `c50e7bcce1b0d7e12f7078ea2dbd7175c742f2d5`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370235785) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370873452) deployed the exact archive to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
+
+| Release asset                         | SHA-256                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `floor-plan-3d-v0.4.0-pages.tar`      | `e84659aa5d05eb9c92039a6a4d2403effabdf6140e6ecfc0c51114def949a805` |
+| `floor-plan-3d-v0.4.0-playwright.tar` | `ccd60101cd59f9ee2a5b322a9f9c46fc6250521cec620dece3f2c1f230a07e2c` |
+
+Both archives matched the release checksum manifest, and both extracted sites passed isolated Chrome rehearsal. Phase 4 uses schema 3 and preserves the Phase 3 schema 2 slot.
+
+The preceding Phase 3 checkpoint is [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0), annotated source `f50d76203cae2bf689937eed78b3694c49ff1166`. [Hosted CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617713457) verified its source and lockfile. The [approved Pages run](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/50617885024) deployed the archived site to [production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/).
 
 | Release asset                         | SHA-256                                                            |
 | ------------------------------------- | ------------------------------------------------------------------ |

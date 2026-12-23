@@ -1,29 +1,30 @@
 # Project status
 
-| Item                    | State                                                                                                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current candidate       | v0.4.0, Phase 4 — Furniture and Interior Design                                                                                                                                                                                  |
-| Candidate branch        | feature/phase-4-interiors, based on protected main d15f3de                                                                                                                                                                       |
-| Latest verified release | [v0.3.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.3.0), source f50d76203cae2bf689937eed78b3694c49ff1166. Closing records merged through [PR #11](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/11) |
-| Public sites            | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) serve v0.3.0                                                                                |
-| Project schema          | Version 3. Schema 1 and 2 open as copies, and their local records stay available to previous versions                                                                                                                            |
-| Rollback                | [Verified v0.3.0 archive](ROLLBACK.md#current-checkpoints)                                                                                                                                                                       |
-| Next action             | Promote the accepted Phase 4 candidate through protected CI and Pages approval                                                                                                                                                   |
+| Item            | State                                                                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current version | [v0.4.0](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.4.0), published prerelease                                                                     |
+| Current phase   | Phase 4 — Furniture and Interior Design, release complete                                                                                                               |
+| Release source  | Protected main, annotated tag at `c50e7bcce1b0d7e12f7078ea2dbd7175c742f2d5`                                                                                             |
+| Verification    | Local 51 Vitest and 80 Playwright cases passed. Hosted CI: 51 Vitest and 46 Playwright tests passed. Hosted Firefox skipped two WebGL 2 scene cases that passed locally |
+| Public sites    | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) serve v0.4.0                       |
+| Project schema  | Version 3. Schema 1 and 2 open as copies and their local records remain available                                                                                       |
+| Rollback        | [Verified v0.4.0 and prior v0.3.0 checkpoints](ROLLBACK.md#current-checkpoints)                                                                                         |
+| Next phase      | Phase 5 — Advanced 3D and Multi-Floor Design. Awaiting authorization                                                                                                    |
 
 ## Release milestone ledger — Phase 4, v0.4.0
 
-| Milestone                         | Status     | Evidence                                                                                                                                             |
-| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Implementation completed          | PASS       | Furniture categories, placement and editing across both views, materials and local textures, lighting, and placement warnings                        |
-| Automated testing completed       | BLOCKED    | Local frozen install, formatting, lint, types, 51 Vitest and 80 Playwright cases and both builds passed. Exact release revision hosted CI is pending |
-| Manual acceptance completed       | PASS       | [Owner acceptance](#phase-4-manual-acceptance) of candidate 55f74a1                                                                                  |
-| Source code committed and pushed  | BLOCKED    | Local candidate on feature/phase-4-interiors. Protected remote promotion is pending                                                                  |
-| GitHub Release published          | BLOCKED    | v0.4.0 awaits manual acceptance and protected promotion                                                                                              |
-| Production deployment completed   | BLOCKED    | Pages serves v0.3.0                                                                                                                                  |
-| Production verification completed | NOT TESTED | v0.4.0 is a local candidate                                                                                                                          |
-| Rollback checkpoint established   | BLOCKED    | v0.3.0 is the current verified checkpoint. The durable v0.4.0 archive awaits publication                                                             |
+| Milestone                         | Status | Evidence                                                                                                                                                                                                                                                                      |
+| --------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementation completed          | PASS   | Furniture library and editing in both views, material finishes and local textures, lighting, and placement warnings                                                                                                                                                           |
+| Automated testing completed       | PASS   | Local quality checks, both builds, 51 Vitest and 80 Playwright cases. [Exact main CI](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370235785): 51 Vitest and 46 Playwright tests passed. Hosted Firefox skipped two WebGL 2 scene cases that passed locally |
+| Manual acceptance completed       | PASS   | The owner accepted `55f74a1` on 2026-12-23. [Acceptance record](https://github.com/omkarkonduskar/Floor-Plan-3D/blob/c50e7bcce1b0d7e12f7078ea2dbd7175c742f2d5/PROJECT_STATUS.md#phase-4-manual-acceptance)                                                                    |
+| Source code committed and pushed  | PASS   | The accepted tree was promoted through [PR #12](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/12) and [PR #13](https://github.com/omkarkonduskar/Floor-Plan-3D/pull/13) to the tagged source                                                                           |
+| GitHub Release published          | PASS   | The [prerelease](https://github.com/omkarkonduskar/Floor-Plan-3D/releases/tag/v0.4.0) includes the annotated tag, exact Pages archive, Playwright report and SHA-256 manifest                                                                                                 |
+| Production deployment completed   | PASS   | [Pages run 51370873452](https://github.com/omkarkonduskar/Floor-Plan-3D/actions/runs/51370873452) succeeded with required owner approval. Deployment record `8795543083`. Both paths use the same archive                                                                     |
+| Production verification completed | PASS   | Both paths passed HTTP and Chrome 159.0.8154.113 smoke checks. Production covered furniture placement and rendering, material and lighting changes, save and reload. Staging covered narrow layout and storage isolation                                                      |
+| Rollback checkpoint established   | PASS   | Both release archives matched the SHA-256 manifest. Both extracted paths passed an isolated Chrome rehearsal. [Rollback record](ROLLBACK.md#current-checkpoints)                                                                                                              |
 
-See the [testing evidence](TESTING.md), [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
+See the [testing evidence](TESTING.md), [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md) and [rollback procedure](ROLLBACK.md).
 
 ## Phase 4 manual acceptance
 
