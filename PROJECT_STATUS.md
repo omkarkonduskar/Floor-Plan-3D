@@ -8,7 +8,7 @@
 | Public sites            | [Production](https://omkarkonduskar.github.io/Floor-Plan-3D/) and [staging](https://omkarkonduskar.github.io/Floor-Plan-3D/staging/) serve v0.3.0                                                                                |
 | Project schema          | Version 3. Schema 1 and 2 open as copies, and their local records stay available to previous versions                                                                                                                            |
 | Rollback                | [Verified v0.3.0 archive](ROLLBACK.md#current-checkpoints)                                                                                                                                                                       |
-| Next action             | Verify and manually accept the Phase 4 staging build, then close its release gate. Phase 5 is pending                                                                                                                            |
+| Next action             | Promote the accepted Phase 4 candidate through protected CI and Pages approval                                                                                                                                                   |
 
 ## Release milestone ledger — Phase 4, v0.4.0
 
@@ -16,14 +16,18 @@
 | --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Implementation completed          | PASS       | Furniture categories, placement and editing across both views, materials and local textures, lighting, and placement warnings                        |
 | Automated testing completed       | BLOCKED    | Local frozen install, formatting, lint, types, 51 Vitest and 80 Playwright cases and both builds passed. Exact release revision hosted CI is pending |
-| Manual acceptance completed       | NOT TESTED | [Phase 4 manual acceptance checklist](TESTING.md#phase-4-manual-acceptance--v040)                                                                    |
-| Source code committed and pushed  | BLOCKED    | Local candidate on feature/phase-4-interiors. Protected remote promotion awaits manual acceptance                                                    |
+| Manual acceptance completed       | PASS       | [Owner acceptance](#phase-4-manual-acceptance) of candidate 55f74a1                                                                                  |
+| Source code committed and pushed  | BLOCKED    | Local candidate on feature/phase-4-interiors. Protected remote promotion is pending                                                                  |
 | GitHub Release published          | BLOCKED    | v0.4.0 awaits manual acceptance and protected promotion                                                                                              |
 | Production deployment completed   | BLOCKED    | Pages serves v0.3.0                                                                                                                                  |
 | Production verification completed | NOT TESTED | v0.4.0 is a local candidate                                                                                                                          |
 | Rollback checkpoint established   | BLOCKED    | v0.3.0 is the current verified checkpoint. The durable v0.4.0 archive awaits publication                                                             |
 
 See the [testing evidence](TESTING.md), [user guide](USER_GUIDE.md), [known limitations](KNOWN_ISSUES.md), and [rollback procedure](ROLLBACK.md).
+
+## Phase 4 manual acceptance
+
+On 2026-12-23 the user reported manually verifying and accepting Phase 4 v0.4.0 at candidate `55f74a1` and authorized publication and production deployment. The sign-off did not specify a browser, URL or exceptions.
 
 ## Release milestone ledger — Phase 3, v0.3.0
 
