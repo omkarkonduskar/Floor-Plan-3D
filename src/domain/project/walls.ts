@@ -1,5 +1,6 @@
 import type { PlanPoint } from "../geometry/coordinates";
 import { emptyArchitecture } from "./architecturalSchema";
+import { emptyInterior } from "./interior";
 import { validateArchitecturalGeometry } from "./architecture";
 import {
   distance,
@@ -42,6 +43,7 @@ export function createProject(version: string): ProjectDocument {
         nodes: [],
         walls: [],
         ...emptyArchitecture(),
+        ...emptyInterior(),
       },
     ],
   };

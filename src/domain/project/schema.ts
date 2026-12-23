@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { architecturalFields, emptyArchitecture } from "./architecturalSchema";
+import { emptyInterior, interiorFields } from "./interior";
 
-export const PROJECT_SCHEMA_VERSION = 2;
+export const PROJECT_SCHEMA_VERSION = 3;
 export const displayUnitSchema = z.enum([
   "metric",
   "metres",
@@ -102,52 +103,108 @@ export const legacyProjectSchema = projectBase
   .extend({ schemaVersion: z.literal(1) })
   .superRefine(validateIds);
 
+const architecturalBase = projectBase.extend({
+  schemaVersion: z.literal(2),
+  floors: z.array(floor.extend(architecturalFields)).min(1),
+});
+
+function validateArchitecture(
+  project: Omit<z.infer<typeof architecturalBase>, "schemaVersion">,
+  ctx: z.RefinementCtx,
+) {
+  validateIds(project, ctx);
+  const seen = new Set([
+    project.id,
+    ...project.floors.flatMap((level) => [
+      level.id,
+      ...level.nodes.map((node) => node.id),
+      ...level.walls.map((wall) => wall.id),
+    ]),
+  ]);
+  for (const [floorIndex, level] of project.floors.entries()) {
+    const wallIds = new Set(level.walls.map((wall) => wall.id));
+    for (const field of ["openings", "annotations", "references"] as const) {
+      level[field].forEach((item, index) => {
+        const path = ["floors", floorIndex, field, index];
+        if (seen.has(item.id))
+          ctx.addIssue({
+            code: "custom",
+            path,
+            message: "Duplicate identifier",
+          });
+        seen.add(item.id);
+        if ("wallId" in item && !wallIds.has(item.wallId))
+          ctx.addIssue({
+            code: "custom",
+            path,
+            message: "Missing host wall",
+          });
+      });
+    }
+    if (
+      new Set(level.roomStyles.map((style) => style.key)).size !==
+      level.roomStyles.length
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["floors", floorIndex, "roomStyles"],
+        message: "Duplicate room preference",
+      });
+  }
+}
+
+const architecturalProject =
+  architecturalBase.superRefine(validateArchitecture);
+
 export const projectSchema = projectBase
   .extend({
     schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
-    floors: z.array(floor.extend(architecturalFields)).min(1),
+    floors: z
+      .array(floor.extend(architecturalFields).extend(interiorFields))
+      .min(1),
   })
   .superRefine((project, ctx) => {
-    validateIds(project, ctx);
+    validateArchitecture(project, ctx);
     const seen = new Set([
       project.id,
       ...project.floors.flatMap((level) => [
         level.id,
         ...level.nodes.map((node) => node.id),
         ...level.walls.map((wall) => wall.id),
+        ...level.openings.map((item) => item.id),
+        ...level.annotations.map((item) => item.id),
+        ...level.references.map((item) => item.id),
       ]),
     ]);
-    for (const [floorIndex, level] of project.floors.entries()) {
-      const wallIds = new Set(level.walls.map((wall) => wall.id));
-      for (const field of ["openings", "annotations", "references"] as const) {
-        level[field].forEach((item, index) => {
-          const path = ["floors", floorIndex, field, index];
-          if (seen.has(item.id))
-            ctx.addIssue({
-              code: "custom",
-              path,
-              message: "Duplicate identifier",
-            });
-          seen.add(item.id);
-          if ("wallId" in item && !wallIds.has(item.wallId))
-            ctx.addIssue({
-              code: "custom",
-              path,
-              message: "Missing host wall",
-            });
-        });
+    project.floors.forEach((level, i) => {
+      for (const [j, item] of level.furniture.entries()) {
+        if (seen.has(item.id))
+          ctx.addIssue({
+            code: "custom",
+            path: ["floors", i, "furniture", j, "id"],
+            message: "Duplicate identifier",
+          });
+        seen.add(item.id);
       }
       if (
-        new Set(level.roomStyles.map((style) => style.key)).size !==
-        level.roomStyles.length
+        new Set(level.finishes.map((item) => item.target)).size !==
+        level.finishes.length
       )
         ctx.addIssue({
           code: "custom",
-          path: ["floors", floorIndex, "roomStyles"],
-          message: "Duplicate room preference",
+          path: ["floors", i, "finishes"],
+          message: "Duplicate surface finish",
         });
-    }
+    });
   });
+
+export const previousProjectSchema = architecturalProject.transform(
+  (project): ProjectDocument => ({
+    ...project,
+    schemaVersion: PROJECT_SCHEMA_VERSION,
+    floors: project.floors.map((level) => ({ ...level, ...emptyInterior() })),
+  }),
+);
 
 export function migrateLegacy(
   project: z.infer<typeof legacyProjectSchema>,
@@ -158,6 +215,7 @@ export function migrateLegacy(
     floors: project.floors.map((level) => ({
       ...level,
       ...emptyArchitecture(),
+      ...emptyInterior(),
     })),
   };
 }

@@ -9,3 +9,5 @@ Room clipping bundles polygon-clipping 0.15.7 and splaytree 3.2.4 (MIT), plus ro
 The 3D preview bundles Three.js 0.187.0 and its OrbitControls under the MIT licence, with a notice in both build outputs. [Three.js](https://github.com/mrdoob/three.js)
 
 The shell uses system fonts and original CSS shapes. It distributes no third-party images, icons, textures, models, fonts or example projects.
+
+Phase 4 furniture meshes, thumbnails and default texture patterns are procedural project code under MIT. Imported textures remain local to their project. The user supplies any licences needed to redistribute their imports.

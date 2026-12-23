@@ -3,6 +3,8 @@ import type { Floor, WallSegment } from "../../domain/project/walls";
 import type { Room } from "../../domain/geometry/rooms";
 import { previewSurfaces, previewWalls } from "../../domain/geometry/preview";
 import type { CameraAction, createPreview, Cutaway } from "./scene";
+import type { PlanPoint } from "../../domain/geometry/coordinates";
+import type { useInterior } from "../Interior";
 
 const cameraButtons: [CameraAction, string][] = [
   ["fit", "Fit building"],
@@ -17,12 +19,23 @@ export function Preview({
   floor,
   segments,
   rooms,
+  selected,
+  select,
+  pending,
+  place,
+  drag,
 }: {
   floor: Floor;
   segments: WallSegment[];
   rooms: Room[];
+  selected: string | undefined;
+  select: (id: string) => void;
+  pending: string | undefined;
+  place: (id: string, point: PlanPoint) => void;
+  drag: Pick<ReturnType<typeof useInterior>, "acceptsDrag" | "dragAsset">;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const [runtime, setRuntime] = useState<ReturnType<typeof createPreview>>();
   const [failure, setFailure] = useState("");
   const [contextLost, setContextLost] = useState(false);
@@ -33,6 +46,9 @@ export function Preview({
     openings,
     roomStyles,
     slabThicknessMm,
+    furniture,
+    finishes,
+    lighting,
   } = floor;
   const solids = useMemo(
     () =>
@@ -85,6 +101,10 @@ export function Preview({
   }, [runtime, solids, surfaces, elevationMm]);
 
   useEffect(() => runtime?.updateCutaway(cutaway), [runtime, cutaway]);
+  useEffect(
+    () => runtime?.updateInterior({ furniture, finishes, lighting }, selected),
+    [runtime, furniture, finishes, lighting, selected],
+  );
 
   const ready = !!runtime && !contextLost && !failure;
   return (
@@ -119,13 +139,61 @@ export function Preview({
           </select>
         </label>
       </div>
-      <div className="canvas-frame preview-frame">
+      <div
+        className="canvas-frame preview-frame"
+        onDragOver={(event) => {
+          if (drag.acceptsDrag(event.dataTransfer)) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const id = drag.dragAsset(event.dataTransfer);
+          if (!id || !runtime) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const point = runtime.floorPoint(event.clientX, event.clientY);
+          if (point) place(id, point);
+        }}
+      >
         <canvas
           ref={canvas}
           className="preview-canvas"
           aria-label="3D floor plan canvas"
           role="img"
           tabIndex={ready ? 0 : -1}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || !pending || !runtime) return;
+            event.preventDefault();
+            const rect = event.currentTarget.getBoundingClientRect();
+            const point = runtime.floorPoint(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            );
+            if (point) place(pending, point);
+          }}
+          onPointerDown={(event) => {
+            pointer.current =
+              event.button === 0
+                ? { x: event.clientX, y: event.clientY }
+                : null;
+          }}
+          onPointerUp={(event) => {
+            if (
+              !runtime ||
+              !pointer.current ||
+              Math.hypot(
+                event.clientX - pointer.current.x,
+                event.clientY - pointer.current.y,
+              ) > 5
+            )
+              return;
+            pointer.current = null;
+            if (pending) {
+              const point = runtime.floorPoint(event.clientX, event.clientY);
+              if (point) place(pending, point);
+            } else {
+              const id = runtime.pickFurniture(event.clientX, event.clientY);
+              if (id) select(id);
+            }
+          }}
         />
         {!ready && (
           <p
@@ -138,7 +206,7 @@ export function Preview({
                 : "Loading 3D preview…")}
           </p>
         )}
-        {ready && !solids.length && (
+        {ready && !solids.length && !furniture.length && (
           <p className="preview-message">
             Draw walls in 2D to preview the building.
           </p>

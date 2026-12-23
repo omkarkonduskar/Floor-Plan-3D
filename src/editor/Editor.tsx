@@ -22,6 +22,7 @@ import { ArchitecturePanels } from "./architectural/ArchitecturePanels";
 import { useArchitecture } from "./architectural/useArchitecture";
 import { WallOperations } from "./architectural/WallOperations";
 import { Preview } from "./preview/Preview";
+import { FurnitureLibrary, InteriorPanels, useInterior } from "./Interior";
 
 const workspaceViews = [
   ["plan", "2D plan"],
@@ -103,8 +104,18 @@ export function Editor({ version }: { version: string }) {
     prepareEdit: model.prepareEdit,
     report: model.report,
   });
+  const interior = useInterior(
+    floor,
+    segments,
+    session,
+    applyFloor,
+    model.report,
+    snap ? gridMm : 0,
+    disabled,
+  );
 
   function chooseTool(next: Tool) {
+    interior.cancel();
     setTool(next);
     setDraft(null);
     architecture.cancel();
@@ -222,6 +233,14 @@ export function Editor({ version }: { version: string }) {
       } else if (key === "escape" && architecture.points.length) {
         architecture.cancel();
         model.report("Point selection cleared.");
+      } else if (key === "escape" && interior.pending) {
+        interior.cancel();
+        model.report("Furniture placement cancelled.");
+      } else if (key === "escape" && interior.selected) {
+        interior.cancel();
+      } else if (key === "delete" && interior.selected) {
+        event.preventDefault();
+        interior.remove();
       } else if (key === "delete" && active) {
         event.preventDefault();
         remove();
@@ -363,6 +382,9 @@ export function Editor({ version }: { version: string }) {
                 {label}
               </button>
             ))}
+            <a className="furniture-jump" href="#furniture-library">
+              Furniture library
+            </a>
           </div>
           <div
             className={view === "split" ? "workspace-views-split" : undefined}
@@ -471,6 +493,7 @@ export function Editor({ version }: { version: string }) {
                 draw={draw}
                 move={move}
                 architecture={architecture.layers}
+                interior={interior}
               />
 
               <div className="view-strip">
@@ -583,12 +606,18 @@ export function Editor({ version }: { version: string }) {
                 floor={floor}
                 segments={segments}
                 rooms={architecture.layers.rooms}
+                selected={interior.selected?.id}
+                select={interior.select}
+                pending={interior.pending}
+                place={interior.place}
+                drag={interior}
               />
             )}
           </div>
         </section>
 
         <aside className="inspector" aria-label="Editor panels">
+          <FurnitureLibrary controls={interior} disabled={disabled} />
           <section aria-labelledby="wall-panel-title">
             <h3 id="wall-panel-title">
               {tool === "wall" ? "Draw wall" : "Wall properties"}
@@ -758,6 +787,17 @@ export function Editor({ version }: { version: string }) {
               </label>
             </fieldset>
           </section>
+          <InteriorPanels
+            floor={floor}
+            rooms={architecture.layers.rooms}
+            segments={segments}
+            controls={interior}
+            commit={applyFloor}
+            report={model.report}
+            unit={unit}
+            factor={factor}
+            disabled={disabled}
+          />
         </aside>
       </div>
       <div className="editor-status">

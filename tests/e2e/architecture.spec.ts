@@ -143,7 +143,7 @@ test("imports, calibrates, locks and restores a reference image", async ({
   ).toBeVisible();
 });
 
-test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a schema 2 save", async ({
+test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a schema 3 save", async ({
   page,
 }) => {
   await open(page);
@@ -217,7 +217,7 @@ test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a sche
           const tx = db.transaction("projects", "readonly");
           const store = tx.objectStore("projects");
           const before = store.get("current");
-          const after = store.get("current-v2");
+          const after = store.get("current-v3");
           tx.oncomplete = () => {
             db.close();
             resolve([before.result, after.result]);
@@ -232,7 +232,7 @@ test("opens a Phase 1 IndexedDB save and preserves it byte for byte after a sche
   expect(copies[0]).toBe(legacy);
   expect(JSON.parse(copies[1] ?? "")).toMatchObject({
     name: "Legacy plan",
-    schemaVersion: 2,
+    schemaVersion: 3,
     applicationVersion: release.version,
   });
 });
